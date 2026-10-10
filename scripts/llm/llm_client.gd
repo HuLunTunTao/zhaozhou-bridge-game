@@ -33,6 +33,7 @@ const _ALLOWED_OPTIONS := [
 ]
 
 const ApiConfigScript := preload("res://scripts/config/api_config.gd")
+const AIRuntimeLogScript := preload("res://scripts/config/ai_runtime_log.gd")
 
 ## API 根地址，不带尾部斜杠。chat completions 端点拼为 base_url + "/chat/completions"。
 var base_url: String = Settings.llm_base_url if not Settings.llm_base_url.is_empty() else ApiConfigScript.LLM_BASE_URL
@@ -52,6 +53,7 @@ var thinking_type: String = "disabled"
 
 var _http: HTTPRequest
 var _busy: bool = false
+var _request_started_msec: int = 0
 
 # ── 流式通道（与上面的 _http / _busy 互不影响）──
 
@@ -107,6 +109,7 @@ func _exit_tree() -> void:
 ##   失败: {"ok": false, "code": int, "error": String}
 func chat_completion(messages: Array, options: Dictionary = {}) -> Dictionary:
 	_sync_runtime_config()
+	_request_started_msec = 0
 	if not Settings.online_ai_enabled:
 		return _err(-2, "在线 AI 已关闭，使用本地兜底")
 	if _busy:
@@ -115,6 +118,13 @@ func chat_completion(messages: Array, options: Dictionary = {}) -> Dictionary:
 		return _err(-1, "api_key 未设置")
 	if messages.is_empty():
 		return _err(-1, "messages 不能为空")
+	_request_started_msec = Time.get_ticks_msec()
+	AIRuntimeLogScript.info("llm.request_started", {
+		"model": model,
+		"message_count": messages.size(),
+		"url_configured": not base_url.is_empty(),
+		"key_configured": not api_key.is_empty(),
+	})
 
 	_http.timeout = timeout_sec
 
@@ -179,6 +189,11 @@ func chat_completion(messages: Array, options: Dictionary = {}) -> Dictionary:
 	var content := _extract_message_content(message as Dictionary)
 	if content.strip_edges().is_empty():
 		return _err(-4, _empty_content_error(data, first as Dictionary, message as Dictionary))
+	AIRuntimeLogScript.info("llm.request_succeeded", {
+		"model": model,
+		"duration_ms": Time.get_ticks_msec() - _request_started_msec,
+		"response_chars": content.length(),
+	})
 
 	return {
 		"ok": true,
@@ -188,6 +203,12 @@ func chat_completion(messages: Array, options: Dictionary = {}) -> Dictionary:
 
 
 func _err(code: int, error: String) -> Dictionary:
+	AIRuntimeLogScript.warning("llm.request_failed", {
+		"code": code,
+		"error": error.left(240),
+		"model": model,
+		"duration_ms": Time.get_ticks_msec() - _request_started_msec if _request_started_msec > 0 else 0,
+	})
 	return {"ok": false, "code": code, "error": error}
 
 

@@ -168,6 +168,11 @@ layout_mode = 2
 autowrap_mode = 3
 text = "本地模式：使用角色台词与已生成语音，不调用在线服务。"
 
+[node name="AILogPathLabel" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010454]
+layout_mode = 2
+autowrap_mode = 3
+text = "AI 诊断日志：user://logs/ai_runtime.log"
+
 [node name="ApplyAIButton" type="Button" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010453]
 unique_name_in_owner = true
 layout_mode = 2

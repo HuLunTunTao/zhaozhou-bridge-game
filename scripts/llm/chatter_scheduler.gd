@@ -21,6 +21,7 @@ const LLMClientScript := preload("res://scripts/llm/llm_client.gd")
 const PortraitResolverScript := preload("res://scripts/llm/portrait_resolver.gd")
 const ChatterVoiceScript := preload("res://scripts/tts/chatter_voice_adapter.gd")
 const ChatterPromptsScript := preload("res://scripts/llm/chatter_prompts.gd")
+const AIRuntimeLogScript := preload("res://scripts/config/ai_runtime_log.gd")
 
 ## 三类触发的概率（0.0–1.0）。调试时可临时拉到 1.0 做强制触发测试。
 ## 互动概率由 Settings 保存并在设置面板调整。
@@ -141,7 +142,15 @@ func _on_team_turn_ended(_team_index: int) -> void:
 		return
 	if _attacked_this_turn.is_empty():
 		return
-	if randf() > Settings.chatter_attacked_probability:
+	var roll := randf()
+	var triggered := roll <= Settings.chatter_attacked_probability
+	AIRuntimeLogScript.info("interaction.chatter_attacked_roll", {
+		"probability": Settings.chatter_attacked_probability,
+		"roll": roll,
+		"triggered": triggered,
+		"attacked_units": _attacked_this_turn.size(),
+	})
+	if not triggered:
 		return
 	# 过滤掉本回合已发声的受害者（避免与固定 chatter 重复触发同一单位）
 	var available: Array[Dictionary] = []
@@ -181,9 +190,23 @@ func _on_round_ended(round_number: int) -> void:
 	# 阶段 2：随机邻接 / 主角观察。若阶段 1 已发声，本回合不再追加（避免一回合三段闲聊）
 	if not any_fixed_spoke:
 		var choices: Array[String] = []
-		if randf() < Settings.chatter_adjacent_probability:
+		var adjacent_roll := randf()
+		var adjacent_triggered := adjacent_roll < Settings.chatter_adjacent_probability
+		AIRuntimeLogScript.info("interaction.chatter_adjacent_roll", {
+			"probability": Settings.chatter_adjacent_probability,
+			"roll": adjacent_roll,
+			"triggered": adjacent_triggered,
+		})
+		if adjacent_triggered:
 			choices.append("adjacent")
-		if randf() < Settings.chatter_hero_observation_probability:
+		var hero_roll := randf()
+		var hero_triggered := hero_roll < Settings.chatter_hero_observation_probability
+		AIRuntimeLogScript.info("interaction.chatter_hero_observation_roll", {
+			"probability": Settings.chatter_hero_observation_probability,
+			"roll": hero_roll,
+			"triggered": hero_triggered,
+		})
+		if hero_triggered:
 			choices.append("hero_obs")
 		if not choices.is_empty():
 			var choice: String = choices[randi() % choices.size()]
@@ -227,10 +250,26 @@ func _do_adjacent_chat(round_number: int) -> void:
 	var swap: bool = false
 	if _are_different_camps(a, b):
 		var a_is_friendly := _is_friendly(a)
-		if not a_is_friendly and randf() < Settings.chatter_friendly_first_probability:
-			swap = true
-	elif randf() < Settings.chatter_same_camp_swap_probability:
-		swap = true
+		var first_roll := randf()
+		if not a_is_friendly:
+			swap = first_roll < Settings.chatter_friendly_first_probability
+		AIRuntimeLogScript.info("interaction.chatter_order_roll", {
+			"kind": "mixed_camp_friendly_first",
+			"probability": Settings.chatter_friendly_first_probability,
+			"roll": first_roll,
+			"swapped": swap,
+			"applied": not a_is_friendly,
+		})
+	else:
+		var swap_roll := randf()
+		swap = swap_roll < Settings.chatter_same_camp_swap_probability
+		AIRuntimeLogScript.info("interaction.chatter_order_roll", {
+			"kind": "same_camp_swap",
+			"probability": Settings.chatter_same_camp_swap_probability,
+			"roll": swap_roll,
+			"swapped": swap,
+			"applied": true,
+		})
 	if swap:
 		var tmp := a
 		a = b
@@ -246,7 +285,9 @@ func _do_adjacent_chat(round_number: int) -> void:
 	var was_skipped_a: bool = await _speak_line(a, line_a, "adjacent_chat")
 
 	# 决定是否有第二行；同时决定 A 的语音是切是等
-	var has_reply: bool = randf() < Settings.chatter_adjacent_reply_probability and _is_alive(b)
+	var reply_roll := randf()
+	var has_reply: bool = reply_roll < Settings.chatter_adjacent_reply_probability and _is_alive(b)
+	_log_reply_roll(reply_roll, has_reply, b)
 	if has_reply and was_skipped_a:
 		# 玩家手动跳过 + 还有下一句 → 立即切音，让 B 无缝接上
 		_voice.cancel()
@@ -336,7 +377,9 @@ func _do_fixed_chatter(unit: Node, round_number: int, full_map: bool) -> void:
 	if line_a == null:
 		return
 	var was_skipped_a: bool = await _speak_line(unit, line_a, "adjacent_chat")
-	var has_reply: bool = randf() < Settings.chatter_adjacent_reply_probability and _is_alive(partner)
+	var reply_roll := randf()
+	var has_reply: bool = reply_roll < Settings.chatter_adjacent_reply_probability and _is_alive(partner)
+	_log_reply_roll(reply_roll, has_reply, partner)
 	if has_reply and was_skipped_a:
 		_voice.cancel()
 	else:
@@ -437,6 +480,11 @@ func _build_line(unit: Node, trigger_kind: String, extra: Dictionary) -> Dialogu
 	var u := unit as Unit
 	if u.unit_data == null:
 		return null
+	AIRuntimeLogScript.info("interaction.chatter_line_requested", {
+		"unit_id": u.unit_data.unit_id,
+		"trigger": trigger_kind,
+		"online_ai_enabled": Settings.online_ai_enabled,
+	})
 	var persona: Dictionary = NpcPersonasScript.get_persona(u.unit_data.unit_id, u.unit_data.camp)
 	var memory_text := ChatterPromptsScript.format_memory(u)
 	var context_json := ChatterPromptsScript.build_context_summary(_level)
@@ -451,6 +499,12 @@ func _build_line(unit: Node, trigger_kind: String, extra: Dictionary) -> Dialogu
 		return null
 
 	if not resp.get("ok", false):
+		AIRuntimeLogScript.warning("interaction.chatter_using_local_fallback", {
+			"unit_id": u.unit_data.unit_id,
+			"trigger": trigger_kind,
+			"code": resp.get("code", ""),
+			"error": String(resp.get("error", "")).left(160),
+		})
 		push_warning("[ChatterFallback][LLM_ONLY] unit=%s trigger=%s error=%s fallback=persona_text+tts" % [
 			_unit_display_name(u),
 			trigger_kind,
@@ -462,6 +516,11 @@ func _build_line(unit: Node, trigger_kind: String, extra: Dictionary) -> Dialogu
 		})
 	var text: String = str(resp.get("text", "")).strip_edges()
 	if text.is_empty():
+		AIRuntimeLogScript.warning("interaction.chatter_using_local_fallback", {
+			"unit_id": u.unit_data.unit_id,
+			"trigger": trigger_kind,
+			"code": "empty_text",
+		})
 		push_warning("[ChatterFallback][LLM_ONLY] unit=%s trigger=%s error=empty_text fallback=persona_text+tts" % [
 			_unit_display_name(u),
 			trigger_kind,
@@ -599,6 +658,15 @@ func _is_friendly(unit: Node) -> bool:
 	if not (unit is Unit) or (unit as Unit).unit_data == null:
 		return false
 	return (unit as Unit).unit_data.camp == Enums.Camp.ALLY
+
+
+func _log_reply_roll(roll: float, has_reply: bool, partner: Node) -> void:
+	AIRuntimeLogScript.info("interaction.chatter_reply_roll", {
+		"probability": Settings.chatter_adjacent_reply_probability,
+		"roll": roll,
+		"triggered": has_reply,
+		"partner": _unit_display_name(partner) if is_instance_valid(partner) else "",
+	})
 
 
 func _is_alive(unit: Node) -> bool:

@@ -2,6 +2,8 @@ extends Node
 ## 全局设置单例。负责读取、保存和应用游戏设置。
 ## 数据持久化到当前存档位目录（user://1～9/settings.json）。
 
+const AIRuntimeLogScript := preload("res://scripts/config/ai_runtime_log.gd")
+
 const DEFAULT_MUSIC_VOLUME := 0.3
 const DEFAULT_SFX_VOLUME := 0.8
 const DEFAULT_UI_VOLUME := 0.8
@@ -110,8 +112,10 @@ func save_settings() -> void:
 	if file:
 		file.store_string(json)
 		file.close()
+		AIRuntimeLogScript.info("settings.saved", _ai_settings_log_fields())
 	else:
 		push_error("Settings: 无法保存设置到 %s" % path)
+		AIRuntimeLogScript.error("settings.save_failed", {"path": path, "error": FileAccess.get_open_error()})
 
 
 ## 从本地文件读取设置；若文件不存在则使用默认值
@@ -119,11 +123,13 @@ func load_settings() -> void:
 	_reset_values_to_defaults()
 	var path := _get_settings_path()
 	if not FileAccess.file_exists(path):
+		AIRuntimeLogScript.info("settings.file_missing_use_defaults", {"slot": SaveSlots.active_slot, "path": path})
 		return
 
 	var file := FileAccess.open(path, FileAccess.READ)
 	if not file:
 		push_error("Settings: 无法读取设置文件 %s" % path)
+		AIRuntimeLogScript.error("settings.load_failed", {"slot": SaveSlots.active_slot, "path": path, "error": FileAccess.get_open_error()})
 		return
 
 	var json := file.get_as_text()
@@ -158,6 +164,27 @@ func load_settings() -> void:
 			difficulty = DEFAULT_DIFFICULTY
 	else:
 		push_error("Settings: 设置文件格式错误")
+		AIRuntimeLogScript.error("settings.invalid_json", {"slot": SaveSlots.active_slot, "path": path})
+	AIRuntimeLogScript.info("settings.loaded", _ai_settings_log_fields())
+
+
+func _ai_settings_log_fields() -> Dictionary:
+	return {
+		"slot": SaveSlots.active_slot,
+		"path": _get_settings_path(),
+		"online_ai_enabled": online_ai_enabled,
+		"llm_url_configured": not llm_base_url.is_empty(),
+		"llm_model_configured": not llm_model.is_empty(),
+		"llm_key_configured": not llm_api_key.is_empty(),
+		"tts_key_configured": not tts_api_key.is_empty(),
+		"neighbor_interject_probability": neighbor_interject_probability,
+		"chatter_attacked_probability": chatter_attacked_probability,
+		"chatter_adjacent_probability": chatter_adjacent_probability,
+		"chatter_hero_observation_probability": chatter_hero_observation_probability,
+		"chatter_adjacent_reply_probability": chatter_adjacent_reply_probability,
+		"chatter_friendly_first_probability": chatter_friendly_first_probability,
+		"chatter_same_camp_swap_probability": chatter_same_camp_swap_probability,
+	}
 
 
 func _get_settings_path() -> String:
