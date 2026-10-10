@@ -11,7 +11,6 @@ extends RefCounted
 
 const _PersonaFallbackScript := preload("res://scripts/llm/persona_fallback.gd")
 
-const NEIGHBOR_INTERJECT_PROB := 0.4
 const NEIGHBOR_INTERJECT_RANGE := 5
 
 var _level: Node = null   # bridge_tour
@@ -38,7 +37,7 @@ func start_interject(speaker: Unit, heard: String) -> Dictionary:
 	var spec: Dictionary = {"neighbor": null, "gen": null}
 	if heard.is_empty():
 		return spec
-	if randf() >= NEIGHBOR_INTERJECT_PROB:
+	if randf() >= Settings.neighbor_interject_probability:
 		return spec
 	var neighbor: Unit = pick_neighbor(speaker)
 	if neighbor == null:

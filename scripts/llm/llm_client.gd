@@ -35,13 +35,13 @@ const _ALLOWED_OPTIONS := [
 const ApiConfigScript := preload("res://scripts/config/api_config.gd")
 
 ## API 根地址，不带尾部斜杠。chat completions 端点拼为 base_url + "/chat/completions"。
-var base_url: String = ApiConfigScript.LLM_BASE_URL
+var base_url: String = Settings.llm_base_url if not Settings.llm_base_url.is_empty() else ApiConfigScript.LLM_BASE_URL
 
 ## 形如 "sk-..."。从 settings 或环境变量读入；本模块不负责持久化。
-var api_key: String = ApiConfigScript.LLM_API_KEY
+var api_key: String = Settings.llm_api_key if not Settings.llm_api_key.is_empty() else ApiConfigScript.LLM_API_KEY
 
 ## 模型名，按 base_url 服务方约定填写。
-var model: String = ApiConfigScript.LLM_MODEL
+var model: String = Settings.llm_model if not Settings.llm_model.is_empty() else ApiConfigScript.LLM_MODEL
 
 ## 单次请求超时秒数。0 表示不超时。
 var timeout_sec: float = ApiConfigScript.LLM_TIMEOUT_SEC
@@ -74,6 +74,12 @@ func _ready() -> void:
 	add_child(_http)
 
 
+func _sync_runtime_config() -> void:
+	base_url = Settings.llm_base_url if not Settings.llm_base_url.is_empty() else ApiConfigScript.LLM_BASE_URL
+	api_key = Settings.llm_api_key if not Settings.llm_api_key.is_empty() else ApiConfigScript.LLM_API_KEY
+	model = Settings.llm_model if not Settings.llm_model.is_empty() else ApiConfigScript.LLM_MODEL
+
+
 func _exit_tree() -> void:
 	var was_streaming := _stream_busy
 	var partial := _stream_buffer
@@ -100,6 +106,9 @@ func _exit_tree() -> void:
 ##   成功: {"ok": true, "text": String, "raw": Dictionary}
 ##   失败: {"ok": false, "code": int, "error": String}
 func chat_completion(messages: Array, options: Dictionary = {}) -> Dictionary:
+	_sync_runtime_config()
+	if not Settings.online_ai_enabled:
+		return _err(-2, "在线 AI 已关闭，使用本地兜底")
 	if _busy:
 		return _err(-5, "上一次请求尚未完成")
 	if api_key.is_empty():
@@ -254,6 +263,10 @@ func _empty_content_error(data: Dictionary, first: Dictionary, message: Dictiona
 ##
 ## 与非流式 chat_completion() 互不干扰：用独立的 HTTPClient + busy 标志位。
 func stream_chat_completion(messages: Array, options: Dictionary = {}) -> bool:
+	_sync_runtime_config()
+	if not Settings.online_ai_enabled:
+		push_warning("[LLM-Stream] 在线 AI 已关闭")
+		return false
 	if _stream_busy:
 		push_warning("[LLM-Stream] 上次未完成，先 abort_stream() 再重试")
 		return false

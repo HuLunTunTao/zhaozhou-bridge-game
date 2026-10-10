@@ -13,6 +13,13 @@ const DEFAULT_WINDOW_WIDTH := 1920
 const DEFAULT_WINDOW_HEIGHT := 1080
 const DEFAULT_FULLSCREEN := false
 const DEFAULT_DIFFICULTY := "normal"
+const DEFAULT_ONLINE_AI := false
+const DEFAULT_LLM_BASE_URL := ""
+const DEFAULT_LLM_API_KEY := ""
+const DEFAULT_LLM_MODEL := ""
+const DEFAULT_TTS_API_KEY := ""
+const DEFAULT_NEIGHBOR_INTERJECT_PROBABILITY := 0.4
+const DEFAULT_CHATTER_PROBABILITY := 1.0
 
 signal settings_changed
 signal difficulty_changed(new_id: String)
@@ -28,6 +35,18 @@ var window_width := DEFAULT_WINDOW_WIDTH       ## 窗口宽度（像素）。仅
 var window_height := DEFAULT_WINDOW_HEIGHT     ## 窗口高度（像素）。仅在非全屏模式下使用。
 var fullscreen := DEFAULT_FULLSCREEN           ## 是否使用独占全屏（fullscreen 模式）。
 var difficulty := DEFAULT_DIFFICULTY ## 难度档位 ID，配置见 GameState.DIFFICULTY_CONFIG。
+var online_ai_enabled := DEFAULT_ONLINE_AI ## 在线 LLM/TTS 总开关；关闭时使用本地文本与预制语音兜底。
+var llm_base_url := DEFAULT_LLM_BASE_URL
+var llm_api_key := DEFAULT_LLM_API_KEY
+var llm_model := DEFAULT_LLM_MODEL
+var tts_api_key := DEFAULT_TTS_API_KEY
+var neighbor_interject_probability := DEFAULT_NEIGHBOR_INTERJECT_PROBABILITY
+var chatter_attacked_probability := DEFAULT_CHATTER_PROBABILITY
+var chatter_adjacent_probability := DEFAULT_CHATTER_PROBABILITY
+var chatter_hero_observation_probability := DEFAULT_CHATTER_PROBABILITY
+var chatter_adjacent_reply_probability := DEFAULT_CHATTER_PROBABILITY
+var chatter_friendly_first_probability := DEFAULT_CHATTER_PROBABILITY
+var chatter_same_camp_swap_probability := DEFAULT_CHATTER_PROBABILITY
 
 # AI辅助编程，Kimi Code，2026-04-20
 
@@ -73,6 +92,18 @@ func save_settings() -> void:
 		"window_height": window_height,
 		"fullscreen": fullscreen,
 		"difficulty": difficulty,
+		"online_ai_enabled": online_ai_enabled,
+		"llm_base_url": llm_base_url,
+		"llm_api_key": llm_api_key,
+		"llm_model": llm_model,
+		"tts_api_key": tts_api_key,
+		"neighbor_interject_probability": neighbor_interject_probability,
+		"chatter_attacked_probability": chatter_attacked_probability,
+		"chatter_adjacent_probability": chatter_adjacent_probability,
+		"chatter_hero_observation_probability": chatter_hero_observation_probability,
+		"chatter_adjacent_reply_probability": chatter_adjacent_reply_probability,
+		"chatter_friendly_first_probability": chatter_friendly_first_probability,
+		"chatter_same_camp_swap_probability": chatter_same_camp_swap_probability,
 	}
 	var json := JSON.stringify(data)
 	var file := FileAccess.open(path, FileAccess.WRITE)
@@ -111,6 +142,18 @@ func load_settings() -> void:
 		window_height = int(parsed.get("window_height", window_height))
 		fullscreen = parsed.get("fullscreen", fullscreen) as bool
 		difficulty = parsed.get("difficulty", difficulty) as String
+		online_ai_enabled = bool(parsed.get("online_ai_enabled", online_ai_enabled))
+		llm_base_url = str(parsed.get("llm_base_url", llm_base_url))
+		llm_api_key = str(parsed.get("llm_api_key", llm_api_key))
+		llm_model = str(parsed.get("llm_model", llm_model))
+		tts_api_key = str(parsed.get("tts_api_key", tts_api_key))
+		neighbor_interject_probability = clampf(float(parsed.get("neighbor_interject_probability", neighbor_interject_probability)), 0.0, 1.0)
+		chatter_attacked_probability = clampf(float(parsed.get("chatter_attacked_probability", chatter_attacked_probability)), 0.0, 1.0)
+		chatter_adjacent_probability = clampf(float(parsed.get("chatter_adjacent_probability", chatter_adjacent_probability)), 0.0, 1.0)
+		chatter_hero_observation_probability = clampf(float(parsed.get("chatter_hero_observation_probability", chatter_hero_observation_probability)), 0.0, 1.0)
+		chatter_adjacent_reply_probability = clampf(float(parsed.get("chatter_adjacent_reply_probability", chatter_adjacent_reply_probability)), 0.0, 1.0)
+		chatter_friendly_first_probability = clampf(float(parsed.get("chatter_friendly_first_probability", chatter_friendly_first_probability)), 0.0, 1.0)
+		chatter_same_camp_swap_probability = clampf(float(parsed.get("chatter_same_camp_swap_probability", chatter_same_camp_swap_probability)), 0.0, 1.0)
 		if not GameState.DIFFICULTY_CONFIG.has(difficulty):
 			difficulty = DEFAULT_DIFFICULTY
 	else:
@@ -272,3 +315,15 @@ func _reset_values_to_defaults() -> void:
 	window_height = DEFAULT_WINDOW_HEIGHT
 	fullscreen = DEFAULT_FULLSCREEN
 	difficulty = DEFAULT_DIFFICULTY
+	online_ai_enabled = DEFAULT_ONLINE_AI
+	llm_base_url = DEFAULT_LLM_BASE_URL
+	llm_api_key = DEFAULT_LLM_API_KEY
+	llm_model = DEFAULT_LLM_MODEL
+	tts_api_key = DEFAULT_TTS_API_KEY
+	neighbor_interject_probability = DEFAULT_NEIGHBOR_INTERJECT_PROBABILITY
+	chatter_attacked_probability = DEFAULT_CHATTER_PROBABILITY
+	chatter_adjacent_probability = DEFAULT_CHATTER_PROBABILITY
+	chatter_hero_observation_probability = DEFAULT_CHATTER_PROBABILITY
+	chatter_adjacent_reply_probability = DEFAULT_CHATTER_PROBABILITY
+	chatter_friendly_first_probability = DEFAULT_CHATTER_PROBABILITY
+	chatter_same_camp_swap_probability = DEFAULT_CHATTER_PROBABILITY

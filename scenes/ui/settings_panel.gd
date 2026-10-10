@@ -21,6 +21,15 @@ signal closed
 @onready var quick_save_button: Button = get_node_or_null("Backdrop/Panel/ScrollContainer/Content/QuickSaveButton") as Button
 @onready var restart_button: Button = get_node_or_null("Backdrop/Panel/ScrollContainer/Content/RestartButton") as Button
 @onready var back_to_menu_button: Button = get_node_or_null("Backdrop/Panel/ScrollContainer/Content/BackToMenuButton") as Button
+@onready var online_ai_toggle: Button = %OnlineAIToggle
+@onready var llm_url_edit: LineEdit = %LLMUrlEdit
+@onready var llm_key_edit: LineEdit = %LLMKeyEdit
+@onready var llm_model_edit: LineEdit = %LLMModelEdit
+@onready var tts_key_edit: LineEdit = %TTSKeyEdit
+@onready var neighbor_probability_slider: HSlider = %NeighborProbabilitySlider
+@onready var neighbor_probability_value: Label = %NeighborProbabilityValue
+@onready var ai_status_label: Label = %AIStatusLabel
+@onready var apply_ai_button: Button = %ApplyAIButton
 
 const FULLSCREEN_INDEX := -1  ## OptionButton 中代表「全屏」的 metadata 值
 const MOBILE_AUTO_INDEX := -2  ## OptionButton 中代表「移动端自适应」的 metadata 值
@@ -43,6 +52,10 @@ func _ready() -> void:
 	_populate_resolution_options()
 	_populate_difficulty_options()
 	_refresh_controls_from_settings()
+	online_ai_toggle.toggled.connect(_on_online_ai_toggled)
+	neighbor_probability_slider.value_changed.connect(_on_neighbor_probability_changed)
+	_bind_chatter_probability_controls()
+	apply_ai_button.disabled = false
 	for button in find_children("*", "BaseButton", true, false):
 		UiSounds.bind_button(button as BaseButton)
 	UiSounds.play_popup()
@@ -177,8 +190,83 @@ func _on_apply_display_pressed() -> void:
 
 # 保存设置
 func _on_save_settings_button_pressed() -> void:
-	Settings.save_settings()
+	_save_ai_configuration()
 	Notify.notify("设置已保存", Notify.Position.TOP_CENTER, Notify.Style.SUCCESS, 2.0)
+
+
+func _on_apply_ai_pressed() -> void:
+	_save_ai_configuration()
+	ai_status_label.text = "AI 配置已应用并保存在本机。"
+	Notify.notify("AI 配置已应用", Notify.Position.TOP_CENTER, Notify.Style.SUCCESS, 2.0)
+
+
+func _save_ai_configuration() -> void:
+	Settings.llm_base_url = llm_url_edit.text.strip_edges().trim_suffix("/")
+	Settings.llm_api_key = llm_key_edit.text.strip_edges()
+	Settings.llm_model = llm_model_edit.text.strip_edges()
+	Settings.tts_api_key = tts_key_edit.text.strip_edges()
+	Settings.save_settings()
+
+
+func _refresh_ai_controls() -> void:
+	online_ai_toggle.button_pressed = Settings.online_ai_enabled
+	_update_ai_toggle_label(Settings.online_ai_enabled)
+	llm_url_edit.text = Settings.llm_base_url if not Settings.llm_base_url.is_empty() else ApiConfig.LLM_BASE_URL
+	llm_key_edit.text = Settings.llm_api_key if not Settings.llm_api_key.is_empty() else ApiConfig.LLM_API_KEY
+	llm_model_edit.text = Settings.llm_model if not Settings.llm_model.is_empty() else ApiConfig.LLM_MODEL
+	tts_key_edit.text = Settings.tts_api_key if not Settings.tts_api_key.is_empty() else ApiConfig.TTS_API_KEY
+	neighbor_probability_slider.value = Settings.neighbor_interject_probability * 100.0
+	for entry: Dictionary in _chatter_probability_entries():
+		var slider := get_node("%" + String(entry.slider)) as HSlider
+		var value := get_node("%" + String(entry.value)) as Label
+		var probability := float(Settings.get(entry.setting))
+		slider.set_value_no_signal(probability * 100.0)
+		value.text = "%d%%" % roundi(probability * 100.0)
+	_update_ai_status()
+
+
+func _chatter_probability_entries() -> Array[Dictionary]:
+	return [
+		{"slider": "ChatterAttackedSlider", "value": "ChatterAttackedValue", "setting": &"chatter_attacked_probability"},
+		{"slider": "ChatterAdjacentSlider", "value": "ChatterAdjacentValue", "setting": &"chatter_adjacent_probability"},
+		{"slider": "ChatterHeroSlider", "value": "ChatterHeroValue", "setting": &"chatter_hero_observation_probability"},
+		{"slider": "ChatterReplySlider", "value": "ChatterReplyValue", "setting": &"chatter_adjacent_reply_probability"},
+		{"slider": "ChatterFriendlyFirstSlider", "value": "ChatterFriendlyFirstValue", "setting": &"chatter_friendly_first_probability"},
+		{"slider": "ChatterSameCampSlider", "value": "ChatterSameCampValue", "setting": &"chatter_same_camp_swap_probability"},
+	]
+
+
+func _bind_chatter_probability_controls() -> void:
+	for entry: Dictionary in _chatter_probability_entries():
+		var slider := get_node("%" + String(entry.slider)) as HSlider
+		slider.value_changed.connect(_on_chatter_probability_changed.bind(entry.setting, entry.value))
+
+
+func _on_chatter_probability_changed(value: float, setting: StringName, value_node: String) -> void:
+	Settings.set(setting, value / 100.0)
+	(get_node("%" + value_node) as Label).text = "%d%%" % roundi(value)
+
+
+func _on_online_ai_toggled(enabled: bool) -> void:
+	Settings.online_ai_enabled = enabled
+	_update_ai_toggle_label(enabled)
+	_update_ai_status()
+
+
+func _update_ai_toggle_label(enabled: bool) -> void:
+	online_ai_toggle.text = "在线 AI：已开启" if enabled else "在线 AI：已关闭"
+
+
+func _on_neighbor_probability_changed(value: float) -> void:
+	Settings.neighbor_interject_probability = value / 100.0
+	neighbor_probability_value.text = "%d%%" % roundi(value)
+
+
+func _update_ai_status() -> void:
+	if Settings.online_ai_enabled:
+		ai_status_label.text = "在线模式：使用配置的 LLM 与 TTS。"
+	else:
+		ai_status_label.text = "本地模式：使用角色台词与已生成语音，不调用在线服务。"
 
 
 # Save Management
@@ -285,8 +373,10 @@ func _refresh_controls_from_settings() -> void:
 	ui_slider.value = Settings.ui_volume * 100.0
 	voice_slider.value = Settings.voice_volume * 100.0
 	ambience_slider.value = Settings.ambience_volume * 100.0
+	neighbor_probability_value.text = "%d%%" % roundi(Settings.neighbor_interject_probability * 100.0)
 	_populate_resolution_options()
 	_populate_difficulty_options()
+	_refresh_ai_controls()
 
 
 func _close() -> void:

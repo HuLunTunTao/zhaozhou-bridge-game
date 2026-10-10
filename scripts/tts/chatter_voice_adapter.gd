@@ -77,7 +77,7 @@ func _ready() -> void:
 
 
 func _configure_client(client: Node) -> void:
-	client.api_key = ApiConfig.TTS_API_KEY
+	client.api_key = Settings.tts_api_key if not Settings.tts_api_key.is_empty() else ApiConfig.TTS_API_KEY
 	client.resource_id = ApiConfig.TTS_RESOURCE_ID
 	client.user_uid = ApiConfig.TTS_USER_UID
 	if "default_model" in client:
@@ -125,12 +125,15 @@ func speak(unit: Node, text: String, trigger_kind: String = "", context: Diction
 		_log_chatter_audio_fallback(unit, unit_id, trigger_kind, clean_text, llm_ok, source, "voice_missing", fallback_kind, llm_code, llm_error)
 		streaming_done.emit()
 		return
-	if ApiConfig.TTS_API_KEY.is_empty():
+	if not Settings.online_ai_enabled or (Settings.tts_api_key.is_empty() and ApiConfig.TTS_API_KEY.is_empty()):
 		fallback_kind = await _fallback_voice(unit_id, clean_text)
 		_log_chatter_audio_fallback(unit, unit_id, trigger_kind, clean_text, llm_ok, source, "tts_api_key_missing", fallback_kind, llm_code, llm_error)
 		streaming_done.emit()
 		return
 
+	_configure_client(_player.bidi_client)
+	_configure_client(_player.uni_client)
+	_configure_client(_player.http_client)
 	var opts := _trigger_to_opts(unit, trigger_kind)
 	var ok: bool = await _player.speak(clean_text, voice, opts)
 	# 旧协程被 cancel() / 重入打断时，不能再走系统 TTS 兜底——否则旧台词会被当成"失败"再读一遍。
@@ -197,7 +200,7 @@ func start_stream_with_voice(voice: String, opts: Dictionary = {}) -> bool:
 	var my_token := _stream_token
 	if _player == null or voice.is_empty():
 		return false
-	if ApiConfig.TTS_API_KEY.is_empty():
+	if not Settings.online_ai_enabled or (Settings.tts_api_key.is_empty() and ApiConfig.TTS_API_KEY.is_empty()):
 		return false
 	var ok: bool = await _player.start_streaming(voice, opts)
 	# 启动期间被 cancel / 重入：丢弃本次启动结果

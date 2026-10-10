@@ -23,18 +23,7 @@ const ChatterVoiceScript := preload("res://scripts/tts/chatter_voice_adapter.gd"
 const ChatterPromptsScript := preload("res://scripts/llm/chatter_prompts.gd")
 
 ## 三类触发的概率（0.0–1.0）。调试时可临时拉到 1.0 做强制触发测试。
-const TRIGGER_PROB_ATTACKED := 1.0
-const TRIGGER_PROB_ADJACENT := 1.0
-const TRIGGER_PROB_HERO_OBS := 1.0
-
-# const TRIGGER_PROB_ATTACKED := 1.0
-# const TRIGGER_PROB_ADJACENT := 1.0
-# const TRIGGER_PROB_HERO_OBS := 1.0
-## 邻接对话中，对方回一句的概率。
-const ADJACENT_REPLY_PROB := 1.0
-## 邻接对话先后顺序：混杂阵营时友方先开口的概率；同阵营时随机交换的概率。
-const ADJACENT_FRIENDLY_FIRST_PROB := 1.0
-const ADJACENT_SAME_CAMP_SWAP_PROB := 1.0
+## 互动概率由 Settings 保存并在设置面板调整。
 
 ## 对话框自动飘过的停留秒数（基线；无音频时按文本长度再拉长）。
 const DIALOGUE_DISMISS_DELAY := 3.0
@@ -152,7 +141,7 @@ func _on_team_turn_ended(_team_index: int) -> void:
 		return
 	if _attacked_this_turn.is_empty():
 		return
-	if randf() > TRIGGER_PROB_ATTACKED:
+	if randf() > Settings.chatter_attacked_probability:
 		return
 	# 过滤掉本回合已发声的受害者（避免与固定 chatter 重复触发同一单位）
 	var available: Array[Dictionary] = []
@@ -192,9 +181,9 @@ func _on_round_ended(round_number: int) -> void:
 	# 阶段 2：随机邻接 / 主角观察。若阶段 1 已发声，本回合不再追加（避免一回合三段闲聊）
 	if not any_fixed_spoke:
 		var choices: Array[String] = []
-		if randf() < TRIGGER_PROB_ADJACENT:
+		if randf() < Settings.chatter_adjacent_probability:
 			choices.append("adjacent")
-		if randf() < TRIGGER_PROB_HERO_OBS:
+		if randf() < Settings.chatter_hero_observation_probability:
 			choices.append("hero_obs")
 		if not choices.is_empty():
 			var choice: String = choices[randi() % choices.size()]
@@ -238,9 +227,9 @@ func _do_adjacent_chat(round_number: int) -> void:
 	var swap: bool = false
 	if _are_different_camps(a, b):
 		var a_is_friendly := _is_friendly(a)
-		if not a_is_friendly and randf() < ADJACENT_FRIENDLY_FIRST_PROB:
+		if not a_is_friendly and randf() < Settings.chatter_friendly_first_probability:
 			swap = true
-	elif randf() < ADJACENT_SAME_CAMP_SWAP_PROB:
+	elif randf() < Settings.chatter_same_camp_swap_probability:
 		swap = true
 	if swap:
 		var tmp := a
@@ -257,7 +246,7 @@ func _do_adjacent_chat(round_number: int) -> void:
 	var was_skipped_a: bool = await _speak_line(a, line_a, "adjacent_chat")
 
 	# 决定是否有第二行；同时决定 A 的语音是切是等
-	var has_reply: bool = randf() < ADJACENT_REPLY_PROB and _is_alive(b)
+	var has_reply: bool = randf() < Settings.chatter_adjacent_reply_probability and _is_alive(b)
 	if has_reply and was_skipped_a:
 		# 玩家手动跳过 + 还有下一句 → 立即切音，让 B 无缝接上
 		_voice.cancel()
@@ -328,7 +317,7 @@ func _is_full_map_range(unit: Node) -> bool:
 	return (unit as Unit).chatter_full_map_range
 
 
-## Boss-style 强制闲聊：unit 一定开口；若能找到对话伙伴则按 ADJACENT_REPLY_PROB 概率给一句回应。
+## Boss-style 强制闲聊：unit 一定开口；若能找到对话伙伴则按设置中的闲聊回复概率给一句回应。
 ## full_map=true → 伙伴池忽略 5 格邻接限制，可选全地图任意单位。
 ## 复用 adjacent_chat / adjacent_reply 的 prompt（无需新增模板，boss 语气交给 NpcPersonas 处理）。
 func _do_fixed_chatter(unit: Node, round_number: int, full_map: bool) -> void:
@@ -347,7 +336,7 @@ func _do_fixed_chatter(unit: Node, round_number: int, full_map: bool) -> void:
 	if line_a == null:
 		return
 	var was_skipped_a: bool = await _speak_line(unit, line_a, "adjacent_chat")
-	var has_reply: bool = randf() < ADJACENT_REPLY_PROB and _is_alive(partner)
+	var has_reply: bool = randf() < Settings.chatter_adjacent_reply_probability and _is_alive(partner)
 	if has_reply and was_skipped_a:
 		_voice.cancel()
 	else:
