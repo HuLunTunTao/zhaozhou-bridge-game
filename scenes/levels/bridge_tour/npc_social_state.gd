@@ -25,7 +25,6 @@ const META_KEY := "_social_state"
 @export var persuade_opening_attempt: int = 0
 @export var persuade_success_attempt: int = 0
 @export var qa_success_attempt: int = 0
-@export var discussed_topics: Array[String] = []
 
 
 func is_done() -> bool:

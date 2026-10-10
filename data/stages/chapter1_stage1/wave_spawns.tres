@@ -1,17 +1,15 @@
-[gd_resource type="Resource" script_class="WaveSpawns" format=3]
+[gd_resource type="Resource" script_class="WaveSpawns" format=3 uid="uid://drqkdfr8urwh0"]
 
 [ext_resource type="Script" uid="uid://d26ymkx50ds12" path="res://scripts/data/wave_spawns.gd" id="1"]
 [ext_resource type="Script" uid="uid://d2hf2spjg00i4" path="res://scripts/data/wave_entry.gd" id="2"]
 
 [sub_resource type="Resource" id="W_R1a"]
 script = ExtResource("2")
-round_number = 1
 unit_kind = "dark_current"
 cell = Vector2i(13, -24)
 
 [sub_resource type="Resource" id="W_R1b"]
 script = ExtResource("2")
-round_number = 1
 unit_kind = "bank_mud_wraith"
 cell = Vector2i(10, -19)
 

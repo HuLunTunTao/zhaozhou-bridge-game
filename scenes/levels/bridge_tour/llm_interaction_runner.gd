@@ -37,6 +37,8 @@ func run(npc: Unit, trigger_kind: String, role: String, extra: Dictionary, opts:
 	var ok := bool(resp.get("ok", false))
 	if ok and not required_key.is_empty():
 		ok = not parsed.is_empty() and parsed.has(required_key)
+	if not ok:
+		push_warning("[LLMRunner] %s 调用失败 code=%s error=%s" % [trigger_kind, resp.get("code", "?"), resp.get("error", "?")])
 	return {
 		"ok": ok,
 		"text": text,

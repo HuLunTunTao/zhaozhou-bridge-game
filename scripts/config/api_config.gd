@@ -47,11 +47,6 @@ const TTS_BIT_RATE: int = 128000
 
 # ────────────── 工具方法 ──────────────
 
-## 当前 LLM 配置是否完整可用。
-static func has_llm() -> bool:
-	return not LLM_API_KEY.is_empty() and not LLM_BASE_URL.is_empty()
-
-
 ## 当前火山 TTS 配置是否完整可用。失败时调用方应回落到系统 TTS 或静默。
 static func has_volcengine_tts() -> bool:
 	return not TTS_API_KEY.is_empty()
