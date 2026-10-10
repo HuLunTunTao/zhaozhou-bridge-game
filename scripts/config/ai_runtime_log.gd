@@ -22,6 +22,26 @@ static func get_log_path() -> String:
 	return ProjectSettings.globalize_path(LOG_PATH)
 
 
+static func safe_url_target(base_url: String, endpoint_suffix: String = "") -> String:
+	var target := base_url.strip_edges()
+	if target.is_empty():
+		return "<empty>"
+	target = target.split("?", false, 1)[0].split("#", false, 1)[0]
+	var scheme_end := target.find("://")
+	if scheme_end < 0:
+		return "<invalid-scheme>"
+	var scheme := target.substr(0, scheme_end)
+	var remainder := target.substr(scheme_end + 3)
+	var path_start := remainder.find("/")
+	var authority := remainder if path_start < 0 else remainder.substr(0, path_start)
+	var path := "" if path_start < 0 else remainder.substr(path_start)
+	if authority.contains("@"):
+		authority = authority.substr(authority.rfind("@") + 1)
+	var clean_path := path.trim_suffix("/")
+	var suffix := "" if not endpoint_suffix.is_empty() and clean_path.ends_with(endpoint_suffix) else endpoint_suffix
+	return "%s://%s%s%s" % [scheme, authority, clean_path, suffix]
+
+
 static func _write(level: String, event: String, details: Dictionary) -> void:
 	var line := "[%s] [%s] %s %s" % [Time.get_datetime_string_from_system(), level, event, JSON.stringify(details)]
 	print(line)

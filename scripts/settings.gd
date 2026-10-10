@@ -173,7 +173,7 @@ func _ai_settings_log_fields() -> Dictionary:
 		"slot": SaveSlots.active_slot,
 		"path": _get_settings_path(),
 		"online_ai_enabled": online_ai_enabled,
-		"llm_url_configured": not llm_base_url.is_empty(),
+		"llm_request_target": AIRuntimeLogScript.safe_url_target(llm_base_url, "/chat/completions"),
 		"llm_model_configured": not llm_model.is_empty(),
 		"llm_key_configured": not llm_api_key.is_empty(),
 		"tts_key_configured": not tts_api_key.is_empty(),

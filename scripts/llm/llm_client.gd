@@ -82,6 +82,25 @@ func _sync_runtime_config() -> void:
 	model = Settings.llm_model if not Settings.llm_model.is_empty() else ApiConfigScript.LLM_MODEL
 
 
+func _get_chat_completions_url() -> String:
+	var endpoint_base := base_url.strip_edges().trim_suffix("/")
+	if endpoint_base.ends_with("/chat/completions"):
+		return endpoint_base
+	return endpoint_base + "/chat/completions"
+
+
+func _http_result_name(result: int) -> String:
+	match result:
+		HTTPRequest.RESULT_SUCCESS: return "RESULT_SUCCESS"
+		HTTPRequest.RESULT_CANT_CONNECT: return "RESULT_CANT_CONNECT"
+		HTTPRequest.RESULT_CANT_RESOLVE: return "RESULT_CANT_RESOLVE"
+		HTTPRequest.RESULT_CONNECTION_ERROR: return "RESULT_CONNECTION_ERROR"
+		HTTPRequest.RESULT_TLS_HANDSHAKE_ERROR: return "RESULT_TLS_HANDSHAKE_ERROR"
+		HTTPRequest.RESULT_TIMEOUT: return "RESULT_TIMEOUT"
+		HTTPRequest.RESULT_REDIRECT_LIMIT_REACHED: return "RESULT_REDIRECT_LIMIT_REACHED"
+		_: return "RESULT_%d" % result
+
+
 func _exit_tree() -> void:
 	var was_streaming := _stream_busy
 	var partial := _stream_buffer
@@ -122,13 +141,14 @@ func chat_completion(messages: Array, options: Dictionary = {}) -> Dictionary:
 	AIRuntimeLogScript.info("llm.request_started", {
 		"model": model,
 		"message_count": messages.size(),
-		"url_configured": not base_url.is_empty(),
+		"request_target": AIRuntimeLogScript.safe_url_target(base_url, "/chat/completions"),
+		"timeout_sec": timeout_sec,
 		"key_configured": not api_key.is_empty(),
 	})
 
 	_http.timeout = timeout_sec
 
-	var url := base_url + "/chat/completions"
+	var url := _get_chat_completions_url()
 	var headers := PackedStringArray([
 		"Content-Type: application/json",
 		"Authorization: Bearer " + api_key,
@@ -166,7 +186,16 @@ func chat_completion(messages: Array, options: Dictionary = {}) -> Dictionary:
 	var body_bytes: PackedByteArray = signal_args[3]
 
 	if result != HTTPRequest.RESULT_SUCCESS:
-		return _err(-2, "网络错误: result=%d" % result)
+		var result_name := _http_result_name(result)
+		AIRuntimeLogScript.warning("llm.transport_failed", {
+			"result": result,
+			"result_name": result_name,
+			"http_status": response_code,
+			"timeout_sec": timeout_sec,
+			"request_target": AIRuntimeLogScript.safe_url_target(base_url, "/chat/completions"),
+		})
+		var transport_error := "请求超时 (%s=%d)" % [result_name, result] if result == HTTPRequest.RESULT_TIMEOUT else "网络错误 (%s=%d)" % [result_name, result]
+		return _err(-2, transport_error)
 
 	var body_text := body_bytes.get_string_from_utf8()
 	var parsed: Variant = JSON.parse_string(body_text)
