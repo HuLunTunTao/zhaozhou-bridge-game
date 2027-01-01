@@ -1,12 +1,26 @@
-# 安济桥成
-
-> 跟随隋代匠师李春，在洨河两岸勘测、定拱、合龙，把一座敞肩石拱桥从图纸推进到汛期。
+<div align="center">
+  <img src="assets/logo.png" alt="《安济桥成》游戏图标：李春" width="128" height="128" />
+  <h1>安济桥成</h1>
+  <p><strong>隋代匠师李春 · 洨河敞肩石拱桥</strong></p>
+  <p>跟随李春在洨河两岸勘测、定拱、合龙，把一座敞肩石拱桥从图纸推进到汛期。</p>
+  <p>
+    <img src="https://img.shields.io/badge/Godot-4.7-478CBF?style=flat-square" alt="Godot 4.7" />
+    <img src="https://img.shields.io/badge/类型-2D%20等距回合制战棋-6B8F71?style=flat-square" alt="2D 等距回合制战棋" />
+    <img src="https://img.shields.io/badge/机制-AP%20%2B%20五行化势-C89650?style=flat-square" alt="AP 与五行化势" />
+    <img src="https://img.shields.io/badge/语言-中文-8B5E3C?style=flat-square" alt="中文" />
+  </p>
+  <p>
+    <a href="#项目亮点">项目亮点</a> ·
+    <a href="#战斗机制">战斗机制</a> ·
+    <a href="#五行流转与化势">五行化势</a> ·
+    <a href="#第一章战役">第一章战役</a> ·
+    <a href="#额外模式">额外模式</a> ·
+    <a href="#本地运行">本地运行</a>
+  </p>
+  <img src="docs/images/readme/main_menu.jpg" alt="《安济桥成》主菜单" width="920" />
+</div>
 
 《安济桥成》是一款 **2D 等距回合制战棋**。玩家指挥李春、工匠、测量工与运石工，在河岸险情里完成工程任务。战斗按队伍轮流推进，移动与技能共用行动力（AP）；伤害可在出手前预览；五行命中会触发具名「化势」。第一章四关分别对应踏勘、定拱、合龙与试汛。选关界面同时开放无尽生存与验桥日；敌方全展示在调试模式中出现。
-
-<p align="center">
-  <img src="docs/images/readme/main_menu.jpg" alt="《安济桥成》主菜单" width="920" />
-</p>
 
 ---
 
