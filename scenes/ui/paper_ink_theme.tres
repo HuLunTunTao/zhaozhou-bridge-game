@@ -126,6 +126,82 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
+[sub_resource type="StyleBoxFlat" id="tab_panel"]
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+bg_color = Color(0.98, 0.95, 0.88, 0.72)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.35, 0.25, 0.15, 0.45)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="window_paper"]
+content_margin_left = 12.0
+content_margin_top = 32.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
+bg_color = Color(0.96, 0.92, 0.82, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.22, 0.15, 0.09, 0.95)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="dialog_paper"]
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+bg_color = Color(0.96, 0.92, 0.82, 0.98)
+border_width_left = 0
+border_width_top = 0
+border_width_right = 0
+border_width_bottom = 0
+
+[sub_resource type="StyleBoxFlat" id="popup_panel"]
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0.96, 0.92, 0.82, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.22, 0.15, 0.09, 0.95)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="popup_hover"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.92, 0.84, 0.7, 0.95)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxLine" id="popup_separator"]
+color = Color(0.35, 0.25, 0.15, 0.5)
+grow_begin = 4.0
+grow_end = 4.0
+thickness = 1
+
 [resource]
 Button/colors/font_color = Color(0.15, 0.09, 0.05, 1)
 Button/colors/font_disabled_color = Color(0.35, 0.3, 0.25, 0.75)
@@ -170,8 +246,30 @@ RichTextLabel/colors/default_color = Color(0.15, 0.09, 0.05, 1)
 TabContainer/colors/font_hovered_color = Color(0.08, 0.04, 0.01, 1)
 TabContainer/colors/font_selected_color = Color(0.1, 0.05, 0.02, 1)
 TabContainer/colors/font_unselected_color = Color(0.4, 0.32, 0.22, 1)
-TabContainer/styles/panel = SubResource("panel_paper")
+TabContainer/styles/panel = SubResource("tab_panel")
 TabContainer/styles/tab_disabled = SubResource("btn_disabled")
 TabContainer/styles/tab_hovered = SubResource("btn_hover")
 TabContainer/styles/tab_selected = SubResource("btn_hover")
 TabContainer/styles/tab_unselected = SubResource("btn_normal")
+Window/colors/title_color = Color(0.15, 0.09, 0.05, 1)
+Window/colors/title_outline_modulate = Color(0.98, 0.95, 0.88, 0.85)
+Window/constants/title_height = 28
+Window/constants/title_outline_size = 1
+Window/styles/embedded_border = SubResource("window_paper")
+Window/styles/embedded_unfocused_border = SubResource("window_paper")
+AcceptDialog/constants/buttons_separation = 8
+AcceptDialog/styles/panel = SubResource("dialog_paper")
+PopupMenu/colors/font_accelerator_color = Color(0.4, 0.32, 0.22, 1)
+PopupMenu/colors/font_color = Color(0.15, 0.09, 0.05, 1)
+PopupMenu/colors/font_disabled_color = Color(0.35, 0.3, 0.25, 0.75)
+PopupMenu/colors/font_hover_color = Color(0.08, 0.04, 0.01, 1)
+PopupMenu/colors/font_outline_color = Color(0.98, 0.95, 0.88, 0.85)
+PopupMenu/colors/font_separator_color = Color(0.35, 0.25, 0.15, 0.8)
+PopupMenu/constants/h_separation = 8
+PopupMenu/constants/v_separation = 4
+PopupMenu/styles/hover = SubResource("popup_hover")
+PopupMenu/styles/labeled_separator_left = SubResource("popup_separator")
+PopupMenu/styles/labeled_separator_right = SubResource("popup_separator")
+PopupMenu/styles/panel = SubResource("popup_panel")
+PopupMenu/styles/separator = SubResource("popup_separator")
+PopupPanel/styles/panel = SubResource("popup_panel")

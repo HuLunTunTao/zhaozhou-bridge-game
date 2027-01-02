@@ -27,6 +27,11 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	for child in get_children():
+		if child is CanvasLayer:
+			return
+		if child is Window and (child as Window).visible:
+			return
 	get_viewport().set_input_as_handled()
 	if event.is_action_pressed("ui_cancel"):
 		_close()
@@ -100,13 +105,15 @@ func _on_new_pressed() -> void:
 
 
 func _confirm_overwrite_with_new_progress(slot_num: int) -> void:
-	var dialog := ConfirmationDialog.new()
-	dialog.dialog_text = "栏位 %d 已有存档。\n新建进度会清空该栏位原有进度与设置。\n\n确定继续？" % slot_num
-	dialog.ok_button_text = "新建"
-	dialog.cancel_button_text = "取消"
-	dialog.confirmed.connect(func(): _create_new_progress(slot_num), CONNECT_ONE_SHOT)
-	add_child(dialog)
-	dialog.popup_centered()
+	var panel: ConfirmPanel = load("res://scenes/ui/confirm_panel.tscn").instantiate()
+	panel.setup(
+		"新建进度",
+		"栏位 %d 已有存档。\n新建进度会清空该栏位原有进度与设置。\n\n确定继续？" % slot_num,
+		"新建",
+		"取消"
+	)
+	add_child(panel)
+	panel.confirmed.connect(func(): _create_new_progress(slot_num), CONNECT_ONE_SHOT)
 
 
 func _create_new_progress(slot_num: int) -> void:

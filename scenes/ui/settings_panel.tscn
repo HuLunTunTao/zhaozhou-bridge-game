@@ -16,143 +16,183 @@ grow_vertical = 2
 theme = ExtResource("2_theme")
 color = Color(0.12, 0.08, 0.04, 0.55)
 
-[node name="Panel" type="PanelContainer" parent="Backdrop" unique_id=32117448]
-custom_minimum_size = Vector2(280, 0)
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -147.25
-offset_top = -233.0
-offset_right = 147.25
-offset_bottom = 233.0
+[node name="Center" type="CenterContainer" parent="Backdrop"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 
-[node name="ScrollContainer" type="ScrollContainer" parent="Backdrop/Panel" unique_id=386750714]
+[node name="Panel" type="PanelContainer" parent="Backdrop/Center" unique_id=32117448]
+custom_minimum_size = Vector2(740, 500)
 layout_mode = 2
 
-[node name="Content" type="VBoxContainer" parent="Backdrop/Panel/ScrollContainer" unique_id=521538380]
+[node name="Root" type="VBoxContainer" parent="Backdrop/Center/Panel"]
 layout_mode = 2
-size_flags_horizontal = 6
-theme_override_constants/separation = 8
+theme_override_constants/separation = 10
 
-[node name="SettingsTitle" type="Label" parent="Backdrop/Panel/ScrollContainer/Content" unique_id=1536546068]
+[node name="SettingsTitle" type="Label" parent="Backdrop/Center/Panel/Root" unique_id=1536546068]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 1
 text = "设置"
 horizontal_alignment = 1
 
-[node name="Separator1" type="HSeparator" parent="Backdrop/Panel/ScrollContainer/Content" unique_id=822055930]
+[node name="Tabs" type="TabContainer" parent="Backdrop/Center/Panel/Root"]
+unique_name_in_owner = true
 layout_mode = 2
+size_flags_vertical = 3
+current_tab = 0
 
-[node name="GameplaySection" type="VBoxContainer" parent="Backdrop/Panel/ScrollContainer/Content" unique_id=2007327196]
+[node name="游戏" type="VBoxContainer" parent="Backdrop/Center/Panel/Root/Tabs"]
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 10
 
-[node name="DifficultyRow" type="HBoxContainer" parent="Backdrop/Panel/ScrollContainer/Content/GameplaySection" unique_id=1564876428]
+[node name="DifficultyRow" type="HBoxContainer" parent="Backdrop/Center/Panel/Root/Tabs/游戏"]
 layout_mode = 2
+theme_override_constants/separation = 12
 
-[node name="DifficultyLabel" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/GameplaySection/DifficultyRow" unique_id=46960701]
-custom_minimum_size = Vector2(48, 0)
+[node name="DifficultyLabel" type="Label" parent="Backdrop/Center/Panel/Root/Tabs/游戏/DifficultyRow"]
+custom_minimum_size = Vector2(72, 0)
 layout_mode = 2
 text = "难度"
 
-[node name="DifficultyOption" type="OptionButton" parent="Backdrop/Panel/ScrollContainer/Content/GameplaySection/DifficultyRow" unique_id=666463432]
+[node name="DifficultyOption" type="OptionButton" parent="Backdrop/Center/Panel/Root/Tabs/游戏/DifficultyRow" unique_id=666463432]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(160, 0)
+custom_minimum_size = Vector2(240, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 tooltip_text = "战斗中切换会立即按比例重算所有单位的 HP/AP，伤害自下次攻击生效。"
 clip_text = true
 fit_to_longest_item = false
 
-[node name="AudioSection" type="VBoxContainer" parent="Backdrop/Panel/ScrollContainer/Content" unique_id=2007327194]
+[node name="DifficultyHint" type="Label" parent="Backdrop/Center/Panel/Root/Tabs/游戏"]
 layout_mode = 2
-theme_override_constants/separation = 4
+autowrap_mode = 3
+text = "战斗中切换难度会立即按比例重算单位生命与行动力，伤害倍率从下次攻击开始生效。"
 
-[node name="MusicRow" type="HBoxContainer" parent="Backdrop/Panel/ScrollContainer/Content/AudioSection" unique_id=1564876426]
+[node name="音频" type="VBoxContainer" parent="Backdrop/Center/Panel/Root/Tabs"]
 layout_mode = 2
+theme_override_constants/separation = 8
 
-[node name="MusicLabel" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AudioSection/MusicRow" unique_id=46960699]
-custom_minimum_size = Vector2(48, 0)
+[node name="MusicRow" type="HBoxContainer" parent="Backdrop/Center/Panel/Root/Tabs/音频"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="MusicLabel" type="Label" parent="Backdrop/Center/Panel/Root/Tabs/音频/MusicRow"]
+custom_minimum_size = Vector2(72, 0)
 layout_mode = 2
 text = "音乐"
 
-[node name="MusicSlider" type="HSlider" parent="Backdrop/Panel/ScrollContainer/Content/AudioSection/MusicRow" unique_id=666463430]
+[node name="MusicSlider" type="HSlider" parent="Backdrop/Center/Panel/Root/Tabs/音频/MusicRow" unique_id=666463430]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 4
 value = 80.0
 
-[node name="SfxRow" type="HBoxContainer" parent="Backdrop/Panel/ScrollContainer/Content/AudioSection" unique_id=872664665]
+[node name="SfxRow" type="HBoxContainer" parent="Backdrop/Center/Panel/Root/Tabs/音频"]
 layout_mode = 2
+theme_override_constants/separation = 12
 
-[node name="SfxLabel" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AudioSection/SfxRow" unique_id=692738262]
-custom_minimum_size = Vector2(48, 0)
+[node name="SfxLabel" type="Label" parent="Backdrop/Center/Panel/Root/Tabs/音频/SfxRow"]
+custom_minimum_size = Vector2(72, 0)
 layout_mode = 2
 text = "音效"
 
-[node name="SfxSlider" type="HSlider" parent="Backdrop/Panel/ScrollContainer/Content/AudioSection/SfxRow" unique_id=374684869]
+[node name="SfxSlider" type="HSlider" parent="Backdrop/Center/Panel/Root/Tabs/音频/SfxRow" unique_id=374684869]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 4
 value = 80.0
 
-[node name="UiRow" type="HBoxContainer" parent="Backdrop/Panel/ScrollContainer/Content/AudioSection" unique_id=374684870]
+[node name="UiRow" type="HBoxContainer" parent="Backdrop/Center/Panel/Root/Tabs/音频"]
 layout_mode = 2
+theme_override_constants/separation = 12
 
-[node name="UiLabel" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AudioSection/UiRow" unique_id=692738263]
-custom_minimum_size = Vector2(48, 0)
+[node name="UiLabel" type="Label" parent="Backdrop/Center/Panel/Root/Tabs/音频/UiRow"]
+custom_minimum_size = Vector2(72, 0)
 layout_mode = 2
-text = "UI"
+text = "界面"
 
-[node name="UiSlider" type="HSlider" parent="Backdrop/Panel/ScrollContainer/Content/AudioSection/UiRow" unique_id=374684871]
+[node name="UiSlider" type="HSlider" parent="Backdrop/Center/Panel/Root/Tabs/音频/UiRow" unique_id=374684871]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 4
 value = 80.0
 
-[node name="VoiceRow" type="HBoxContainer" parent="Backdrop/Panel/ScrollContainer/Content/AudioSection" unique_id=374684872]
+[node name="VoiceRow" type="HBoxContainer" parent="Backdrop/Center/Panel/Root/Tabs/音频"]
 layout_mode = 2
+theme_override_constants/separation = 12
 
-[node name="VoiceLabel" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AudioSection/VoiceRow" unique_id=692738264]
-custom_minimum_size = Vector2(48, 0)
+[node name="VoiceLabel" type="Label" parent="Backdrop/Center/Panel/Root/Tabs/音频/VoiceRow"]
+custom_minimum_size = Vector2(72, 0)
 layout_mode = 2
 text = "语音"
 
-[node name="VoiceSlider" type="HSlider" parent="Backdrop/Panel/ScrollContainer/Content/AudioSection/VoiceRow" unique_id=374684873]
+[node name="VoiceSlider" type="HSlider" parent="Backdrop/Center/Panel/Root/Tabs/音频/VoiceRow" unique_id=374684873]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 4
 value = 80.0
 
-[node name="AmbienceRow" type="HBoxContainer" parent="Backdrop/Panel/ScrollContainer/Content/AudioSection" unique_id=374684874]
+[node name="AmbienceRow" type="HBoxContainer" parent="Backdrop/Center/Panel/Root/Tabs/音频"]
 layout_mode = 2
+theme_override_constants/separation = 12
 
-[node name="AmbienceLabel" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AudioSection/AmbienceRow" unique_id=692738265]
-custom_minimum_size = Vector2(48, 0)
+[node name="AmbienceLabel" type="Label" parent="Backdrop/Center/Panel/Root/Tabs/音频/AmbienceRow"]
+custom_minimum_size = Vector2(72, 0)
 layout_mode = 2
 text = "环境"
 
-[node name="AmbienceSlider" type="HSlider" parent="Backdrop/Panel/ScrollContainer/Content/AudioSection/AmbienceRow" unique_id=374684875]
+[node name="AmbienceSlider" type="HSlider" parent="Backdrop/Center/Panel/Root/Tabs/音频/AmbienceRow" unique_id=374684875]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 4
 value = 80.0
 
-[node name="AISettingsSection" type="VBoxContainer" parent="Backdrop/Panel/ScrollContainer/Content" unique_id=63010412]
+[node name="显示" type="VBoxContainer" parent="Backdrop/Center/Panel/Root/Tabs"]
 layout_mode = 2
-theme_override_constants/separation = 3
+theme_override_constants/separation = 10
 
-[node name="AISettingsTitle" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010413]
+[node name="ResolutionRow" type="HBoxContainer" parent="Backdrop/Center/Panel/Root/Tabs/显示"]
 layout_mode = 2
-text = "AI 与互动"
+theme_override_constants/separation = 12
 
-[node name="OnlineAIToggle" type="Button" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010414]
+[node name="ResolutionLabel" type="Label" parent="Backdrop/Center/Panel/Root/Tabs/显示/ResolutionRow"]
+custom_minimum_size = Vector2(72, 0)
+layout_mode = 2
+text = "分辨率"
+
+[node name="ResolutionOption" type="OptionButton" parent="Backdrop/Center/Panel/Root/Tabs/显示/ResolutionRow" unique_id=666463431]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+clip_text = true
+fit_to_longest_item = false
+
+[node name="ApplyDisplayButton" type="Button" parent="Backdrop/Center/Panel/Root/Tabs/显示" unique_id=366667681]
+unique_name_in_owner = true
+layout_mode = 2
+disabled = true
+text = "应用显示设置"
+
+[node name="AI" type="ScrollContainer" parent="Backdrop/Center/Panel/Root/Tabs"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="AISettingsSection" type="VBoxContainer" parent="Backdrop/Center/Panel/Root/Tabs/AI"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="OnlineAIToggle" type="Button" parent="Backdrop/Center/Panel/Root/Tabs/AI/AISettingsSection" unique_id=63010414]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -162,303 +202,271 @@ theme_override_colors/font_pressed_color = Color(0.15, 0.09, 0.05, 1)
 theme_override_colors/font_hover_color = Color(0.08, 0.04, 0.01, 1)
 text = "在线 AI：已关闭"
 
-[node name="AIStatusLabel" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010415]
+[node name="AIStatusLabel" type="Label" parent="Backdrop/Center/Panel/Root/Tabs/AI/AISettingsSection" unique_id=63010415]
 unique_name_in_owner = true
 layout_mode = 2
 autowrap_mode = 3
 text = "本地模式：使用角色台词与已生成语音，不调用在线服务。"
 
-[node name="AILogPathLabel" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010454]
+[node name="AIConfigButton" type="Button" parent="Backdrop/Center/Panel/Root/Tabs/AI/AISettingsSection" unique_id=63010455]
+unique_name_in_owner = true
+layout_mode = 2
+text = "配置 LLM / TTS"
+
+[node name="AIConfigStatusLabel" type="Label" parent="Backdrop/Center/Panel/Root/Tabs/AI/AISettingsSection" unique_id=63010456]
+unique_name_in_owner = true
 layout_mode = 2
 autowrap_mode = 3
-text = "AI 诊断日志：user://logs/ai_runtime.log"
+text = "LLM：未完整    TTS：未配置"
 
-[node name="ApplyAIButton" type="Button" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010453]
-unique_name_in_owner = true
+[node name="NeighborProbabilityRow" type="HBoxContainer" parent="Backdrop/Center/Panel/Root/Tabs/AI/AISettingsSection"]
 layout_mode = 2
-text = "应用并保存 AI 设置"
+theme_override_constants/separation = 12
 
-[node name="LLMUrlLabel" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010416]
+[node name="NeighborProbabilityLabel" type="Label" parent="Backdrop/Center/Panel/Root/Tabs/AI/AISettingsSection/NeighborProbabilityRow"]
+custom_minimum_size = Vector2(168, 0)
 layout_mode = 2
-text = "LLM 服务地址"
-
-[node name="LLMUrlEdit" type="LineEdit" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010417]
-unique_name_in_owner = true
-layout_mode = 2
-placeholder_text = "https://你的服务/v1"
-
-[node name="LLMModelLabel" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010418]
-layout_mode = 2
-text = "LLM 模型"
-
-[node name="LLMModelEdit" type="LineEdit" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010419]
-unique_name_in_owner = true
-layout_mode = 2
-placeholder_text = "模型名称"
-
-[node name="LLMKeyLabel" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010420]
-layout_mode = 2
-text = "LLM API Key"
-
-[node name="LLMKeyEdit" type="LineEdit" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010421]
-unique_name_in_owner = true
-layout_mode = 2
-secret = true
-placeholder_text = "粘贴 LLM API Key"
-
-[node name="TTSKeyLabel" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010422]
-layout_mode = 2
-text = "火山 TTS API Key"
-
-[node name="TTSKeyEdit" type="LineEdit" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010423]
-unique_name_in_owner = true
-layout_mode = 2
-secret = true
-placeholder_text = "粘贴火山引擎 API Key"
-
-[node name="NeighborProbabilityRow" type="HBoxContainer" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010424]
-layout_mode = 2
-
-[node name="NeighborProbabilityLabel" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection/NeighborProbabilityRow" unique_id=63010425]
-layout_mode = 2
-size_flags_horizontal = 3
 text = "验桥日邻居插话概率"
 
-[node name="NeighborProbabilityValue" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection/NeighborProbabilityRow" unique_id=63010426]
+[node name="NeighborProbabilitySlider" type="HSlider" parent="Backdrop/Center/Panel/Root/Tabs/AI/AISettingsSection/NeighborProbabilityRow" unique_id=63010427]
 unique_name_in_owner = true
 layout_mode = 2
-text = "40%"
-
-[node name="NeighborProbabilitySlider" type="HSlider" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010427]
-unique_name_in_owner = true
-layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
 min_value = 0.0
 max_value = 100.0
 step = 1.0
 value = 40.0
 
-[node name="ChatterProbabilitiesTitle" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010428]
+[node name="NeighborProbabilityValue" type="Label" parent="Backdrop/Center/Panel/Root/Tabs/AI/AISettingsSection/NeighborProbabilityRow" unique_id=63010426]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+text = "40%"
+horizontal_alignment = 2
+
+[node name="ChatterProbabilitiesTitle" type="Label" parent="Backdrop/Center/Panel/Root/Tabs/AI/AISettingsSection"]
 layout_mode = 2
 text = "战斗闲聊概率"
 
-[node name="ChatterAttackedRow" type="HBoxContainer" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010429]
+[node name="ChatterAttackedRow" type="HBoxContainer" parent="Backdrop/Center/Panel/Root/Tabs/AI/AISettingsSection"]
 layout_mode = 2
+theme_override_constants/separation = 12
 
-[node name="ChatterAttackedLabel" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection/ChatterAttackedRow" unique_id=63010430]
+[node name="ChatterAttackedLabel" type="Label" parent="Backdrop/Center/Panel/Root/Tabs/AI/AISettingsSection/ChatterAttackedRow"]
+custom_minimum_size = Vector2(168, 0)
 layout_mode = 2
-size_flags_horizontal = 3
 text = "受击回应"
 
-[node name="ChatterAttackedValue" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection/ChatterAttackedRow" unique_id=63010431]
+[node name="ChatterAttackedSlider" type="HSlider" parent="Backdrop/Center/Panel/Root/Tabs/AI/AISettingsSection/ChatterAttackedRow" unique_id=63010432]
 unique_name_in_owner = true
 layout_mode = 2
-text = "100%"
-
-[node name="ChatterAttackedSlider" type="HSlider" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010432]
-unique_name_in_owner = true
-layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
 min_value = 0.0
 max_value = 100.0
 step = 1.0
 value = 100.0
 
-[node name="ChatterAdjacentRow" type="HBoxContainer" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010433]
+[node name="ChatterAttackedValue" type="Label" parent="Backdrop/Center/Panel/Root/Tabs/AI/AISettingsSection/ChatterAttackedRow" unique_id=63010431]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 0)
 layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
 
-[node name="ChatterAdjacentLabel" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection/ChatterAdjacentRow" unique_id=63010434]
+[node name="ChatterAdjacentRow" type="HBoxContainer" parent="Backdrop/Center/Panel/Root/Tabs/AI/AISettingsSection"]
 layout_mode = 2
-size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="ChatterAdjacentLabel" type="Label" parent="Backdrop/Center/Panel/Root/Tabs/AI/AISettingsSection/ChatterAdjacentRow"]
+custom_minimum_size = Vector2(168, 0)
+layout_mode = 2
 text = "相邻闲聊"
 
-[node name="ChatterAdjacentValue" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection/ChatterAdjacentRow" unique_id=63010435]
+[node name="ChatterAdjacentSlider" type="HSlider" parent="Backdrop/Center/Panel/Root/Tabs/AI/AISettingsSection/ChatterAdjacentRow" unique_id=63010436]
 unique_name_in_owner = true
 layout_mode = 2
-text = "100%"
-
-[node name="ChatterAdjacentSlider" type="HSlider" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010436]
-unique_name_in_owner = true
-layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
 min_value = 0.0
 max_value = 100.0
 step = 1.0
 value = 100.0
 
-[node name="ChatterHeroRow" type="HBoxContainer" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010437]
+[node name="ChatterAdjacentValue" type="Label" parent="Backdrop/Center/Panel/Root/Tabs/AI/AISettingsSection/ChatterAdjacentRow" unique_id=63010435]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 0)
 layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
 
-[node name="ChatterHeroLabel" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection/ChatterHeroRow" unique_id=63010438]
+[node name="ChatterHeroRow" type="HBoxContainer" parent="Backdrop/Center/Panel/Root/Tabs/AI/AISettingsSection"]
 layout_mode = 2
-size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="ChatterHeroLabel" type="Label" parent="Backdrop/Center/Panel/Root/Tabs/AI/AISettingsSection/ChatterHeroRow"]
+custom_minimum_size = Vector2(168, 0)
+layout_mode = 2
 text = "李春观察"
 
-[node name="ChatterHeroValue" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection/ChatterHeroRow" unique_id=63010439]
+[node name="ChatterHeroSlider" type="HSlider" parent="Backdrop/Center/Panel/Root/Tabs/AI/AISettingsSection/ChatterHeroRow" unique_id=63010440]
 unique_name_in_owner = true
 layout_mode = 2
-text = "100%"
-
-[node name="ChatterHeroSlider" type="HSlider" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010440]
-unique_name_in_owner = true
-layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
 min_value = 0.0
 max_value = 100.0
 step = 1.0
 value = 100.0
 
-[node name="ChatterReplyRow" type="HBoxContainer" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010441]
+[node name="ChatterHeroValue" type="Label" parent="Backdrop/Center/Panel/Root/Tabs/AI/AISettingsSection/ChatterHeroRow" unique_id=63010439]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 0)
 layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
 
-[node name="ChatterReplyLabel" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection/ChatterReplyRow" unique_id=63010442]
+[node name="ChatterReplyRow" type="HBoxContainer" parent="Backdrop/Center/Panel/Root/Tabs/AI/AISettingsSection"]
 layout_mode = 2
-size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="ChatterReplyLabel" type="Label" parent="Backdrop/Center/Panel/Root/Tabs/AI/AISettingsSection/ChatterReplyRow"]
+custom_minimum_size = Vector2(168, 0)
+layout_mode = 2
 text = "闲聊回复"
 
-[node name="ChatterReplyValue" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection/ChatterReplyRow" unique_id=63010443]
+[node name="ChatterReplySlider" type="HSlider" parent="Backdrop/Center/Panel/Root/Tabs/AI/AISettingsSection/ChatterReplyRow" unique_id=63010444]
 unique_name_in_owner = true
 layout_mode = 2
-text = "100%"
-
-[node name="ChatterReplySlider" type="HSlider" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010444]
-unique_name_in_owner = true
-layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
 min_value = 0.0
 max_value = 100.0
 step = 1.0
 value = 100.0
 
-[node name="ChatterFriendlyFirstRow" type="HBoxContainer" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010445]
+[node name="ChatterReplyValue" type="Label" parent="Backdrop/Center/Panel/Root/Tabs/AI/AISettingsSection/ChatterReplyRow" unique_id=63010443]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 0)
 layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
 
-[node name="ChatterFriendlyFirstLabel" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection/ChatterFriendlyFirstRow" unique_id=63010446]
+[node name="ChatterFriendlyFirstRow" type="HBoxContainer" parent="Backdrop/Center/Panel/Root/Tabs/AI/AISettingsSection"]
 layout_mode = 2
-size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="ChatterFriendlyFirstLabel" type="Label" parent="Backdrop/Center/Panel/Root/Tabs/AI/AISettingsSection/ChatterFriendlyFirstRow"]
+custom_minimum_size = Vector2(168, 0)
+layout_mode = 2
 text = "混合阵营友方先说"
 
-[node name="ChatterFriendlyFirstValue" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection/ChatterFriendlyFirstRow" unique_id=63010447]
+[node name="ChatterFriendlyFirstSlider" type="HSlider" parent="Backdrop/Center/Panel/Root/Tabs/AI/AISettingsSection/ChatterFriendlyFirstRow" unique_id=63010448]
 unique_name_in_owner = true
 layout_mode = 2
-text = "100%"
-
-[node name="ChatterFriendlyFirstSlider" type="HSlider" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010448]
-unique_name_in_owner = true
-layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
 min_value = 0.0
 max_value = 100.0
 step = 1.0
 value = 100.0
 
-[node name="ChatterSameCampRow" type="HBoxContainer" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010449]
+[node name="ChatterFriendlyFirstValue" type="Label" parent="Backdrop/Center/Panel/Root/Tabs/AI/AISettingsSection/ChatterFriendlyFirstRow" unique_id=63010447]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(40, 0)
 layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
 
-[node name="ChatterSameCampLabel" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection/ChatterSameCampRow" unique_id=63010450]
+[node name="ChatterSameCampRow" type="HBoxContainer" parent="Backdrop/Center/Panel/Root/Tabs/AI/AISettingsSection"]
 layout_mode = 2
-size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="ChatterSameCampLabel" type="Label" parent="Backdrop/Center/Panel/Root/Tabs/AI/AISettingsSection/ChatterSameCampRow"]
+custom_minimum_size = Vector2(168, 0)
+layout_mode = 2
 text = "同阵营交换顺序"
 
-[node name="ChatterSameCampValue" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection/ChatterSameCampRow" unique_id=63010451]
+[node name="ChatterSameCampSlider" type="HSlider" parent="Backdrop/Center/Panel/Root/Tabs/AI/AISettingsSection/ChatterSameCampRow" unique_id=63010452]
 unique_name_in_owner = true
 layout_mode = 2
-text = "100%"
-
-[node name="ChatterSameCampSlider" type="HSlider" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010452]
-unique_name_in_owner = true
-layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
 min_value = 0.0
 max_value = 100.0
 step = 1.0
 value = 100.0
 
-[node name="Separator1b" type="HSeparator" parent="Backdrop/Panel/ScrollContainer/Content" unique_id=1005685388]
-layout_mode = 2
-
-[node name="DisplaySection" type="VBoxContainer" parent="Backdrop/Panel/ScrollContainer/Content" unique_id=2007327195]
-layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="ResolutionRow" type="HBoxContainer" parent="Backdrop/Panel/ScrollContainer/Content/DisplaySection" unique_id=1564876427]
-layout_mode = 2
-
-[node name="ResolutionLabel" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/DisplaySection/ResolutionRow" unique_id=46960700]
-custom_minimum_size = Vector2(48, 0)
-layout_mode = 2
-text = "分辨率"
-
-[node name="ResolutionOption" type="OptionButton" parent="Backdrop/Panel/ScrollContainer/Content/DisplaySection/ResolutionRow" unique_id=666463431]
+[node name="ChatterSameCampValue" type="Label" parent="Backdrop/Center/Panel/Root/Tabs/AI/AISettingsSection/ChatterSameCampRow" unique_id=63010451]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(160, 0)
+custom_minimum_size = Vector2(40, 0)
 layout_mode = 2
-size_flags_horizontal = 3
-clip_text = true
-fit_to_longest_item = false
+text = "100%"
+horizontal_alignment = 2
 
-[node name="ApplyDisplayButton" type="Button" parent="Backdrop/Panel/ScrollContainer/Content/DisplaySection" unique_id=366667681]
-unique_name_in_owner = true
+[node name="系统" type="VBoxContainer" parent="Backdrop/Center/Panel/Root/Tabs"]
 layout_mode = 2
-disabled = true
-text = "应用"
+theme_override_constants/separation = 8
 
-[node name="Separator2" type="HSeparator" parent="Backdrop/Panel/ScrollContainer/Content" unique_id=1005685387]
-layout_mode = 2
-
-[node name="SaveSettingsButton" type="Button" parent="Backdrop/Panel/ScrollContainer/Content" unique_id=366667680]
-layout_mode = 2
-text = "保存设置"
-
-[node name="Separator3" type="HSeparator" parent="Backdrop/Panel/ScrollContainer/Content" unique_id=1511002398]
-layout_mode = 2
-
-[node name="SaveManagerButton" type="Button" parent="Backdrop/Panel/ScrollContainer/Content" unique_id=1841298912]
+[node name="SaveManagerButton" type="Button" parent="Backdrop/Center/Panel/Root/Tabs/系统" unique_id=1841298912]
 unique_name_in_owner = true
 layout_mode = 2
 text = "存档管理"
 
-[node name="Separator4" type="HSeparator" parent="Backdrop/Panel/ScrollContainer/Content" unique_id=1735054454]
-layout_mode = 2
-
-[node name="QuickSaveButton" type="Button" parent="Backdrop/Panel/ScrollContainer/Content" unique_id=1955564325]
+[node name="QuickSaveButton" type="Button" parent="Backdrop/Center/Panel/Root/Tabs/系统" unique_id=1955564325]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 text = "快速存档"
 
-[node name="RestartButton" type="Button" parent="Backdrop/Panel/ScrollContainer/Content" unique_id=414502119]
+[node name="RestartButton" type="Button" parent="Backdrop/Center/Panel/Root/Tabs/系统" unique_id=414502119]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 text = "重新开始"
 
-[node name="BackToMenuButton" type="Button" parent="Backdrop/Panel/ScrollContainer/Content" unique_id=898585402]
+[node name="BackToMenuButton" type="Button" parent="Backdrop/Center/Panel/Root/Tabs/系统" unique_id=898585402]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 text = "返回主菜单"
 
-[node name="SeparatorDanger" type="HSeparator" parent="Backdrop/Panel/ScrollContainer/Content" unique_id=1735054455]
+[node name="ClearDataButton" type="Button" parent="Backdrop/Center/Panel/Root/Tabs/系统"]
 layout_mode = 2
-
-[node name="ClearDataButton" type="Button" parent="Backdrop/Panel/ScrollContainer/Content" unique_id=1735054456]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.35, 0.35, 1)
-theme_override_colors/font_hover_color = Color(1, 0.5, 0.5, 1)
+theme_override_colors/font_color = Color(0.72, 0.22, 0.18, 1)
+theme_override_colors/font_hover_color = Color(0.55, 0.12, 0.1, 1)
 text = "清除所有本地数据"
 
-[node name="CloseButton" type="Button" parent="Backdrop/Panel/ScrollContainer/Content" unique_id=2068944122]
+[node name="Footer" type="HBoxContainer" parent="Backdrop/Center/Panel/Root"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="SaveSettingsButton" type="Button" parent="Backdrop/Center/Panel/Root/Footer" unique_id=366667680]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+text = "保存设置"
+
+[node name="CloseButton" type="Button" parent="Backdrop/Center/Panel/Root/Footer" unique_id=2068944122]
+custom_minimum_size = Vector2(160, 0)
 layout_mode = 2
 text = "关闭"
 
-[connection signal="gui_input" from="Backdrop/Panel/ScrollContainer/Content/SettingsTitle" to="." method="_on_settings_title_gui_input"]
-[connection signal="item_selected" from="Backdrop/Panel/ScrollContainer/Content/GameplaySection/DifficultyRow/DifficultyOption" to="." method="_on_difficulty_option_item_selected"]
-[connection signal="value_changed" from="Backdrop/Panel/ScrollContainer/Content/AudioSection/MusicRow/MusicSlider" to="." method="_on_music_slider_value_changed"]
-[connection signal="value_changed" from="Backdrop/Panel/ScrollContainer/Content/AudioSection/SfxRow/SfxSlider" to="." method="_on_sfx_slider_value_changed"]
-[connection signal="value_changed" from="Backdrop/Panel/ScrollContainer/Content/AudioSection/UiRow/UiSlider" to="." method="_on_ui_slider_value_changed"]
-[connection signal="value_changed" from="Backdrop/Panel/ScrollContainer/Content/AudioSection/VoiceRow/VoiceSlider" to="." method="_on_voice_slider_value_changed"]
-[connection signal="value_changed" from="Backdrop/Panel/ScrollContainer/Content/AudioSection/AmbienceRow/AmbienceSlider" to="." method="_on_ambience_slider_value_changed"]
-[connection signal="pressed" from="Backdrop/Panel/ScrollContainer/Content/AISettingsSection/ApplyAIButton" to="." method="_on_apply_ai_pressed"]
-[connection signal="item_selected" from="Backdrop/Panel/ScrollContainer/Content/DisplaySection/ResolutionRow/ResolutionOption" to="." method="_on_resolution_option_item_selected"]
-[connection signal="pressed" from="Backdrop/Panel/ScrollContainer/Content/DisplaySection/ApplyDisplayButton" to="." method="_on_apply_display_pressed"]
-[connection signal="pressed" from="Backdrop/Panel/ScrollContainer/Content/SaveSettingsButton" to="." method="_on_save_settings_button_pressed"]
-[connection signal="pressed" from="Backdrop/Panel/ScrollContainer/Content/SaveManagerButton" to="." method="_on_save_manager_pressed"]
-[connection signal="pressed" from="Backdrop/Panel/ScrollContainer/Content/QuickSaveButton" to="." method="_on_quick_save_pressed"]
-[connection signal="pressed" from="Backdrop/Panel/ScrollContainer/Content/RestartButton" to="." method="_on_restart_pressed"]
-[connection signal="pressed" from="Backdrop/Panel/ScrollContainer/Content/BackToMenuButton" to="." method="_on_back_to_menu_pressed"]
-[connection signal="pressed" from="Backdrop/Panel/ScrollContainer/Content/ClearDataButton" to="." method="_on_clear_data_pressed"]
-[connection signal="pressed" from="Backdrop/Panel/ScrollContainer/Content/CloseButton" to="." method="_on_close_pressed"]
+[connection signal="gui_input" from="Backdrop/Center/Panel/Root/SettingsTitle" to="." method="_on_settings_title_gui_input"]
+[connection signal="item_selected" from="Backdrop/Center/Panel/Root/Tabs/游戏/DifficultyRow/DifficultyOption" to="." method="_on_difficulty_option_item_selected"]
+[connection signal="value_changed" from="Backdrop/Center/Panel/Root/Tabs/音频/MusicRow/MusicSlider" to="." method="_on_music_slider_value_changed"]
+[connection signal="value_changed" from="Backdrop/Center/Panel/Root/Tabs/音频/SfxRow/SfxSlider" to="." method="_on_sfx_slider_value_changed"]
+[connection signal="value_changed" from="Backdrop/Center/Panel/Root/Tabs/音频/UiRow/UiSlider" to="." method="_on_ui_slider_value_changed"]
+[connection signal="value_changed" from="Backdrop/Center/Panel/Root/Tabs/音频/VoiceRow/VoiceSlider" to="." method="_on_voice_slider_value_changed"]
+[connection signal="value_changed" from="Backdrop/Center/Panel/Root/Tabs/音频/AmbienceRow/AmbienceSlider" to="." method="_on_ambience_slider_value_changed"]
+[connection signal="item_selected" from="Backdrop/Center/Panel/Root/Tabs/显示/ResolutionRow/ResolutionOption" to="." method="_on_resolution_option_item_selected"]
+[connection signal="pressed" from="Backdrop/Center/Panel/Root/Tabs/显示/ApplyDisplayButton" to="." method="_on_apply_display_pressed"]
+[connection signal="pressed" from="Backdrop/Center/Panel/Root/Tabs/AI/AISettingsSection/AIConfigButton" to="." method="_on_ai_config_pressed"]
+[connection signal="pressed" from="Backdrop/Center/Panel/Root/Tabs/系统/SaveManagerButton" to="." method="_on_save_manager_pressed"]
+[connection signal="pressed" from="Backdrop/Center/Panel/Root/Tabs/系统/QuickSaveButton" to="." method="_on_quick_save_pressed"]
+[connection signal="pressed" from="Backdrop/Center/Panel/Root/Tabs/系统/RestartButton" to="." method="_on_restart_pressed"]
+[connection signal="pressed" from="Backdrop/Center/Panel/Root/Tabs/系统/BackToMenuButton" to="." method="_on_back_to_menu_pressed"]
+[connection signal="pressed" from="Backdrop/Center/Panel/Root/Tabs/系统/ClearDataButton" to="." method="_on_clear_data_pressed"]
+[connection signal="pressed" from="Backdrop/Center/Panel/Root/Footer/SaveSettingsButton" to="." method="_on_save_settings_button_pressed"]
+[connection signal="pressed" from="Backdrop/Center/Panel/Root/Footer/CloseButton" to="." method="_on_close_pressed"]
