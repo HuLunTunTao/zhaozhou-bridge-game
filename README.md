@@ -1,10 +1,9 @@
 <div align="center">
   <img src="assets/logo.png" alt="《安济桥成》游戏图标：李春" width="128" height="128" />
   <h1>安济桥成</h1>
-  <p><strong>隋代匠师李春 · 洨河敞肩石拱桥</strong></p>
-  <p>跟随李春在洨河两岸勘测、定拱、合龙，把一座敞肩石拱桥从图纸推进到汛期。</p>
+  <p>跟随隋代匠师李春在洨河两岸勘测、定拱、合龙，把一座敞肩石拱桥从图纸推进到汛期。</p>
   <p>
-    <img src="https://img.shields.io/badge/Godot-4.7-478CBF?style=flat-square" alt="Godot 4.7" />
+    <img src="https://img.shields.io/badge/Godot-4.8-478CBF?style=flat-square" alt="Godot 4.8" />
     <img src="https://img.shields.io/badge/类型-2D%20等距回合制战棋-6B8F71?style=flat-square" alt="2D 等距回合制战棋" />
     <img src="https://img.shields.io/badge/机制-AP%20%2B%20五行化势-C89650?style=flat-square" alt="AP 与五行化势" />
     <img src="https://img.shields.io/badge/语言-中文-8B5E3C?style=flat-square" alt="中文" />
@@ -19,6 +18,7 @@
   </p>
   <img src="docs/images/readme/main_menu.jpg" alt="《安济桥成》主菜单" width="920" />
 </div>
+
 
 《安济桥成》是一款 **2D 等距回合制战棋**。玩家指挥李春、工匠、测量工与运石工，在河岸险情里完成工程任务。战斗按队伍轮流推进，移动与技能共用行动力（AP）；伤害可在出手前预览；五行命中会触发具名「化势」。第一章四关分别对应踏勘、定拱、合龙与试汛。选关界面同时开放无尽生存与验桥日；敌方全展示在调试模式中出现。
 
@@ -43,13 +43,13 @@
 
 ## 项目亮点
 
-1. **修桥本身就是关卡目标。** 勘测点、桥位、绘样台、券台、拱冠、敞肩与整桥稳定值，都直接写进胜负条件。多数关卡要完成工程步骤，清场只是其中一段。
+1. **修桥本身就是关卡目标。** 勘测点、桥位、绘样台、券台、拱冠、敞肩与整桥稳定值，都是进胜负条件的一部分。
 2. **AP 预算制回合。** 移动和技能共用同一池行动力。李春一回合内可以多次走位、多次出手；工匠、测量工、运石工则受每回合移动 / 技能次数限制。
 3. **确定性结算。** 伤害按固定公式计算。目标落在作用范围内就会命中，出手前即可预览结果。
 4. **五行化势。** 金木水火土之间有 5 种制势、5 种承势，外加同气与逆势。反应会改倍率、追加伤害，并挂上裂伤、壅水、脆裂等状态。
 5. **地形参与决策。** 土地、石路、草地、水中石、浅水、深水的通行成本不同；水栖单位只能走水面。勘测点、桥位、撤离区是带规则的机关地块。
-6. **题材统一的单位。** 己方是匠师与工匠，敌方是坍岸泥流、暗涌、浮木群、水旋，以及后期的旧制监工、偏载傀、怒水。
-7. **战役之外还有三种玩法。** 无尽生存带战前配装与波间三选一增益；验桥日用 LLM 对话完成说服、答疑与求教，并接入火山引擎语音合成；调试模式中的敌方全展示用于浏览怪物。
+6. **题材统一的角色设计。** 己方是匠师与工匠，敌方是坍岸泥流、暗涌、浮木群、水旋，以及后期的旧制监工、偏载傀、怒水。
+7. **战役之外还有额外玩法。** 无尽生存带战前配装与波间三选一增益；验桥日用 LLM 对话完成说服、答疑与求教，并接入火山引擎语音合成。
 
 <p align="center">
   <img src="docs/images/readme/level_select.jpg" alt="关卡选择：主线四关、无尽生存与验桥日" width="920" />
@@ -413,7 +413,7 @@ artbook/                     数值与剧情设计稿
 
 引擎与显示：
 
-- Godot 4.7；Windows 渲染驱动为 D3D12；`renderer/rendering_method` 为 `mobile`
+- Godot 4.8；Windows 渲染驱动为 D3D12；`renderer/rendering_method` 为 `mobile`
 - 视口 960×540，默认窗口 1920×1080，`canvas_items` 拉伸
 - 脚本语言 GDScript
 - 主场景 `scenes/menu/main_menu.tscn`
@@ -422,7 +422,9 @@ artbook/                     数值与剧情设计稿
 
 ## 本地运行
 
-1. 安装 [Godot 4.7](https://godotengine.org/) 或兼容的 4.x 编辑器。
+### 从源码启动
+
+1. 安装 [Godot 4.8](https://godotengine.org/) 或兼容的 4.x 编辑器。
 2. 用编辑器打开本仓库根目录（含 `project.godot`）。
 3. 运行主场景，或在项目根目录执行：
 
@@ -436,14 +438,20 @@ godot --path .
 godot --headless --import --quit --path .
 ```
 
+### 获取 Release
+
+在仓库 [Release](https://github.com/HuLunTunTao/zhaozhou-bridge-game/releases) 获取导出后的可执行文件。
+
 ### 配置验桥日的 LLM 与语音
+
+进入游戏后，在设置中配置LLM与TTS配置。
+
+对于默认配置，在源码中的修改方式如下：
 
 编辑 `scripts/config/api_config.gd`：
 
 - `LLM_BASE_URL` / `LLM_API_KEY` / `LLM_MODEL`：OpenAI Chat Completions 兼容接口。密钥留空时，验桥日走兜底台词。
 - `TTS_API_KEY`：火山引擎语音合成。留空时跳过云端合成，改走本地兜底。
-
-不要把真实密钥提交进仓库。
 
 ---
 
@@ -475,5 +483,4 @@ godot --headless --import --quit --path .
 <p align="center">
   <img src="docs/images/readme/level1_4.png" alt="敞肩石拱桥面上的终关试汛" width="860" />
 </p>
-
-<p align="center">桥成之后，还要经得起一场汛。</p>
+<p align="center">桥成之后，还要经得起汛期的考验。</p>
