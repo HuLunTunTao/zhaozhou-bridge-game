@@ -10,8 +10,8 @@ extends RefCounted
 ## _level 是 bridge_tour，对 _get_llm_runner / _npcs / is_phase_ended 保持鸭子调用。
 
 const _PersonaFallbackScript := preload("res://scripts/llm/persona_fallback.gd")
+const AIRuntimeLogScript := preload("res://scripts/config/ai_runtime_log.gd")
 
-const NEIGHBOR_INTERJECT_PROB := 0.4
 const NEIGHBOR_INTERJECT_RANGE := 5
 
 var _level: Node = null   # bridge_tour
@@ -38,7 +38,15 @@ func start_interject(speaker: Unit, heard: String) -> Dictionary:
 	var spec: Dictionary = {"neighbor": null, "gen": null}
 	if heard.is_empty():
 		return spec
-	if randf() >= NEIGHBOR_INTERJECT_PROB:
+	var roll := randf()
+	var should_interject := roll < Settings.neighbor_interject_probability
+	AIRuntimeLogScript.info("interaction.neighbor_interject_roll", {
+		"probability": Settings.neighbor_interject_probability,
+		"roll": roll,
+		"triggered": should_interject,
+		"speaker": speaker.unit_data.unit_id if speaker != null and speaker.unit_data != null else "",
+	})
+	if not should_interject:
 		return spec
 	var neighbor: Unit = pick_neighbor(speaker)
 	if neighbor == null:

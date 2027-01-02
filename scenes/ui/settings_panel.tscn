@@ -144,6 +144,229 @@ layout_mode = 2
 size_flags_horizontal = 3
 value = 80.0
 
+[node name="AISettingsSection" type="VBoxContainer" parent="Backdrop/Panel/ScrollContainer/Content" unique_id=63010412]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="AISettingsTitle" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010413]
+layout_mode = 2
+text = "AI 与互动"
+
+[node name="OnlineAIToggle" type="Button" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010414]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+theme_override_colors/font_color = Color(0.15, 0.09, 0.05, 1)
+theme_override_colors/font_pressed_color = Color(0.15, 0.09, 0.05, 1)
+theme_override_colors/font_hover_color = Color(0.08, 0.04, 0.01, 1)
+text = "在线 AI：已关闭"
+
+[node name="AIStatusLabel" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010415]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+text = "本地模式：使用角色台词与已生成语音，不调用在线服务。"
+
+[node name="AILogPathLabel" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010454]
+layout_mode = 2
+autowrap_mode = 3
+text = "AI 诊断日志：user://logs/ai_runtime.log"
+
+[node name="ApplyAIButton" type="Button" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010453]
+unique_name_in_owner = true
+layout_mode = 2
+text = "应用并保存 AI 设置"
+
+[node name="LLMUrlLabel" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010416]
+layout_mode = 2
+text = "LLM 服务地址"
+
+[node name="LLMUrlEdit" type="LineEdit" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010417]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "https://你的服务/v1"
+
+[node name="LLMModelLabel" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010418]
+layout_mode = 2
+text = "LLM 模型"
+
+[node name="LLMModelEdit" type="LineEdit" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010419]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "模型名称"
+
+[node name="LLMKeyLabel" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010420]
+layout_mode = 2
+text = "LLM API Key"
+
+[node name="LLMKeyEdit" type="LineEdit" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010421]
+unique_name_in_owner = true
+layout_mode = 2
+secret = true
+placeholder_text = "粘贴 LLM API Key"
+
+[node name="TTSKeyLabel" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010422]
+layout_mode = 2
+text = "火山 TTS API Key"
+
+[node name="TTSKeyEdit" type="LineEdit" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010423]
+unique_name_in_owner = true
+layout_mode = 2
+secret = true
+placeholder_text = "粘贴火山引擎 API Key"
+
+[node name="NeighborProbabilityRow" type="HBoxContainer" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010424]
+layout_mode = 2
+
+[node name="NeighborProbabilityLabel" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection/NeighborProbabilityRow" unique_id=63010425]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "验桥日邻居插话概率"
+
+[node name="NeighborProbabilityValue" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection/NeighborProbabilityRow" unique_id=63010426]
+unique_name_in_owner = true
+layout_mode = 2
+text = "40%"
+
+[node name="NeighborProbabilitySlider" type="HSlider" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010427]
+unique_name_in_owner = true
+layout_mode = 2
+min_value = 0.0
+max_value = 100.0
+step = 1.0
+value = 40.0
+
+[node name="ChatterProbabilitiesTitle" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010428]
+layout_mode = 2
+text = "战斗闲聊概率"
+
+[node name="ChatterAttackedRow" type="HBoxContainer" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010429]
+layout_mode = 2
+
+[node name="ChatterAttackedLabel" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection/ChatterAttackedRow" unique_id=63010430]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "受击回应"
+
+[node name="ChatterAttackedValue" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection/ChatterAttackedRow" unique_id=63010431]
+unique_name_in_owner = true
+layout_mode = 2
+text = "100%"
+
+[node name="ChatterAttackedSlider" type="HSlider" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010432]
+unique_name_in_owner = true
+layout_mode = 2
+min_value = 0.0
+max_value = 100.0
+step = 1.0
+value = 100.0
+
+[node name="ChatterAdjacentRow" type="HBoxContainer" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010433]
+layout_mode = 2
+
+[node name="ChatterAdjacentLabel" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection/ChatterAdjacentRow" unique_id=63010434]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "相邻闲聊"
+
+[node name="ChatterAdjacentValue" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection/ChatterAdjacentRow" unique_id=63010435]
+unique_name_in_owner = true
+layout_mode = 2
+text = "100%"
+
+[node name="ChatterAdjacentSlider" type="HSlider" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010436]
+unique_name_in_owner = true
+layout_mode = 2
+min_value = 0.0
+max_value = 100.0
+step = 1.0
+value = 100.0
+
+[node name="ChatterHeroRow" type="HBoxContainer" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010437]
+layout_mode = 2
+
+[node name="ChatterHeroLabel" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection/ChatterHeroRow" unique_id=63010438]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "李春观察"
+
+[node name="ChatterHeroValue" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection/ChatterHeroRow" unique_id=63010439]
+unique_name_in_owner = true
+layout_mode = 2
+text = "100%"
+
+[node name="ChatterHeroSlider" type="HSlider" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010440]
+unique_name_in_owner = true
+layout_mode = 2
+min_value = 0.0
+max_value = 100.0
+step = 1.0
+value = 100.0
+
+[node name="ChatterReplyRow" type="HBoxContainer" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010441]
+layout_mode = 2
+
+[node name="ChatterReplyLabel" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection/ChatterReplyRow" unique_id=63010442]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "闲聊回复"
+
+[node name="ChatterReplyValue" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection/ChatterReplyRow" unique_id=63010443]
+unique_name_in_owner = true
+layout_mode = 2
+text = "100%"
+
+[node name="ChatterReplySlider" type="HSlider" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010444]
+unique_name_in_owner = true
+layout_mode = 2
+min_value = 0.0
+max_value = 100.0
+step = 1.0
+value = 100.0
+
+[node name="ChatterFriendlyFirstRow" type="HBoxContainer" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010445]
+layout_mode = 2
+
+[node name="ChatterFriendlyFirstLabel" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection/ChatterFriendlyFirstRow" unique_id=63010446]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "混合阵营友方先说"
+
+[node name="ChatterFriendlyFirstValue" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection/ChatterFriendlyFirstRow" unique_id=63010447]
+unique_name_in_owner = true
+layout_mode = 2
+text = "100%"
+
+[node name="ChatterFriendlyFirstSlider" type="HSlider" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010448]
+unique_name_in_owner = true
+layout_mode = 2
+min_value = 0.0
+max_value = 100.0
+step = 1.0
+value = 100.0
+
+[node name="ChatterSameCampRow" type="HBoxContainer" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010449]
+layout_mode = 2
+
+[node name="ChatterSameCampLabel" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection/ChatterSameCampRow" unique_id=63010450]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "同阵营交换顺序"
+
+[node name="ChatterSameCampValue" type="Label" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection/ChatterSameCampRow" unique_id=63010451]
+unique_name_in_owner = true
+layout_mode = 2
+text = "100%"
+
+[node name="ChatterSameCampSlider" type="HSlider" parent="Backdrop/Panel/ScrollContainer/Content/AISettingsSection" unique_id=63010452]
+unique_name_in_owner = true
+layout_mode = 2
+min_value = 0.0
+max_value = 100.0
+step = 1.0
+value = 100.0
+
 [node name="Separator1b" type="HSeparator" parent="Backdrop/Panel/ScrollContainer/Content" unique_id=1005685388]
 layout_mode = 2
 
@@ -229,6 +452,7 @@ text = "关闭"
 [connection signal="value_changed" from="Backdrop/Panel/ScrollContainer/Content/AudioSection/UiRow/UiSlider" to="." method="_on_ui_slider_value_changed"]
 [connection signal="value_changed" from="Backdrop/Panel/ScrollContainer/Content/AudioSection/VoiceRow/VoiceSlider" to="." method="_on_voice_slider_value_changed"]
 [connection signal="value_changed" from="Backdrop/Panel/ScrollContainer/Content/AudioSection/AmbienceRow/AmbienceSlider" to="." method="_on_ambience_slider_value_changed"]
+[connection signal="pressed" from="Backdrop/Panel/ScrollContainer/Content/AISettingsSection/ApplyAIButton" to="." method="_on_apply_ai_pressed"]
 [connection signal="item_selected" from="Backdrop/Panel/ScrollContainer/Content/DisplaySection/ResolutionRow/ResolutionOption" to="." method="_on_resolution_option_item_selected"]
 [connection signal="pressed" from="Backdrop/Panel/ScrollContainer/Content/DisplaySection/ApplyDisplayButton" to="." method="_on_apply_display_pressed"]
 [connection signal="pressed" from="Backdrop/Panel/ScrollContainer/Content/SaveSettingsButton" to="." method="_on_save_settings_button_pressed"]

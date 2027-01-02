@@ -12,6 +12,7 @@ extends Node
 
 const VolcengineStreamingVoicePlayerScript := preload("res://addons/godot_volcengine_tts/streaming_voice_player.gd")
 const VoiceMappingScript := preload("res://scripts/tts/voice_mapping.gd")
+const AIRuntimeLogScript := preload("res://scripts/config/ai_runtime_log.gd")
 
 ## 火山失败时是否走 DisplayServer.tts_speak。
 var use_system_tts_fallback: bool = true
@@ -77,7 +78,7 @@ func _ready() -> void:
 
 
 func _configure_client(client: Node) -> void:
-	client.api_key = ApiConfig.TTS_API_KEY
+	client.api_key = Settings.tts_api_key if not Settings.tts_api_key.is_empty() else ApiConfig.TTS_API_KEY
 	client.resource_id = ApiConfig.TTS_RESOURCE_ID
 	client.user_uid = ApiConfig.TTS_USER_UID
 	if "default_model" in client:
@@ -125,12 +126,23 @@ func speak(unit: Node, text: String, trigger_kind: String = "", context: Diction
 		_log_chatter_audio_fallback(unit, unit_id, trigger_kind, clean_text, llm_ok, source, "voice_missing", fallback_kind, llm_code, llm_error)
 		streaming_done.emit()
 		return
-	if ApiConfig.TTS_API_KEY.is_empty():
+	if not Settings.online_ai_enabled or (Settings.tts_api_key.is_empty() and ApiConfig.TTS_API_KEY.is_empty()):
+		var local_reason := "online_ai_disabled" if not Settings.online_ai_enabled else "tts_api_key_missing"
+		AIRuntimeLogScript.info("tts.local_fallback_selected", {
+			"unit_id": unit_id,
+			"trigger": trigger_kind,
+			"reason": local_reason,
+			"source": source,
+			"text_chars": clean_text.length(),
+		})
 		fallback_kind = await _fallback_voice(unit_id, clean_text)
-		_log_chatter_audio_fallback(unit, unit_id, trigger_kind, clean_text, llm_ok, source, "tts_api_key_missing", fallback_kind, llm_code, llm_error)
+		_log_chatter_audio_fallback(unit, unit_id, trigger_kind, clean_text, llm_ok, source, local_reason, fallback_kind, llm_code, llm_error)
 		streaming_done.emit()
 		return
 
+	_configure_client(_player.bidi_client)
+	_configure_client(_player.uni_client)
+	_configure_client(_player.http_client)
 	var opts := _trigger_to_opts(unit, trigger_kind)
 	var ok: bool = await _player.speak(clean_text, voice, opts)
 	# 旧协程被 cancel() / 重入打断时，不能再走系统 TTS 兜底——否则旧台词会被当成"失败"再读一遍。
@@ -142,9 +154,24 @@ func speak(unit: Node, text: String, trigger_kind: String = "", context: Diction
 		_log_chatter_audio_fallback(unit, unit_id, trigger_kind, clean_text, llm_ok, source, "volcengine_failed", fallback_kind, llm_code, llm_error)
 		streaming_done.emit()
 	elif not llm_ok:
+		AIRuntimeLogScript.info("tts.request_succeeded_with_fallback_text", {
+			"unit_id": unit_id,
+			"trigger": trigger_kind,
+			"voice": voice,
+			"source": source,
+			"text_chars": clean_text.length(),
+		})
 		print("[ChatterFallback][LLM_ONLY] unit=%s trigger=%s source=%s llm_code=%s llm_error=%s fallback=persona_text+volc_tts text=%s" % [
 			unit_id, trigger_kind, source, llm_code, llm_error.left(120), clean_text.left(60),
 		])
+	else:
+		AIRuntimeLogScript.info("tts.request_succeeded", {
+			"unit_id": unit_id,
+			"trigger": trigger_kind,
+			"voice": voice,
+			"source": source,
+			"text_chars": clean_text.length(),
+		})
 	# _player 的 speak_finished 已经把 streaming_done emit 了
 
 
@@ -196,17 +223,28 @@ func start_stream_with_voice(voice: String, opts: Dictionary = {}) -> bool:
 	_speak_token += 1            # 同时让 speak() 协程退出
 	var my_token := _stream_token
 	if _player == null or voice.is_empty():
+		AIRuntimeLogScript.warning("tts.stream_start_rejected", {"reason": "player_or_voice_missing", "voice_configured": not voice.is_empty()})
 		return false
-	if ApiConfig.TTS_API_KEY.is_empty():
+	if not Settings.online_ai_enabled or (Settings.tts_api_key.is_empty() and ApiConfig.TTS_API_KEY.is_empty()):
+		AIRuntimeLogScript.info("tts.stream_start_rejected", {
+			"reason": "online_ai_disabled" if not Settings.online_ai_enabled else "tts_api_key_missing",
+			"key_configured": not Settings.tts_api_key.is_empty() or not ApiConfig.TTS_API_KEY.is_empty(),
+		})
 		return false
+	_configure_client(_player.bidi_client)
+	_configure_client(_player.uni_client)
+	_configure_client(_player.http_client)
+	AIRuntimeLogScript.info("tts.stream_starting", {"voice": voice, "online_ai_enabled": Settings.online_ai_enabled})
 	var ok: bool = await _player.start_streaming(voice, opts)
 	# 启动期间被 cancel / 重入：丢弃本次启动结果
 	if my_token != _stream_token:
 		return false
 	if not ok:
+		AIRuntimeLogScript.warning("tts.stream_start_failed", {"voice": voice})
 		stream_failed.emit("start_streaming 失败")
 		return false
 	_stream_active = true
+	AIRuntimeLogScript.info("tts.stream_started", {"voice": voice})
 	stream_started.emit()
 	return true
 
@@ -401,6 +439,18 @@ func _log_chatter_audio_fallback(
 		unit_name = (unit as Unit).combat_stats.unit_name
 	var tag := "TTS_ONLY" if llm_ok else "LLM_AND_TTS"
 	var fallback_desc := "llm_text+%s" % fallback_kind if llm_ok else "persona_text+%s" % fallback_kind
+	AIRuntimeLogScript.warning("tts.fallback_used", {
+		"unit": unit_name,
+		"unit_id": unit_id,
+		"trigger": trigger_kind,
+		"source": source,
+		"llm_ok": llm_ok,
+		"llm_code": llm_code,
+		"llm_error": llm_error.left(160),
+		"tts_error": tts_error,
+		"fallback": fallback_desc,
+		"text_chars": text.length(),
+	})
 	push_warning("[ChatterFallback][%s] unit=%s unit_id=%s trigger=%s source=%s llm_code=%s llm_error=%s tts_error=%s fallback=%s text=%s" % [
 		tag,
 		unit_name,

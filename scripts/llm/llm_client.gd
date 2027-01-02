@@ -33,15 +33,16 @@ const _ALLOWED_OPTIONS := [
 ]
 
 const ApiConfigScript := preload("res://scripts/config/api_config.gd")
+const AIRuntimeLogScript := preload("res://scripts/config/ai_runtime_log.gd")
 
 ## API 根地址，不带尾部斜杠。chat completions 端点拼为 base_url + "/chat/completions"。
-var base_url: String = ApiConfigScript.LLM_BASE_URL
+var base_url: String = Settings.llm_base_url if not Settings.llm_base_url.is_empty() else ApiConfigScript.LLM_BASE_URL
 
 ## 形如 "sk-..."。从 settings 或环境变量读入；本模块不负责持久化。
-var api_key: String = ApiConfigScript.LLM_API_KEY
+var api_key: String = Settings.llm_api_key if not Settings.llm_api_key.is_empty() else ApiConfigScript.LLM_API_KEY
 
 ## 模型名，按 base_url 服务方约定填写。
-var model: String = ApiConfigScript.LLM_MODEL
+var model: String = Settings.llm_model if not Settings.llm_model.is_empty() else ApiConfigScript.LLM_MODEL
 
 ## 单次请求超时秒数。0 表示不超时。
 var timeout_sec: float = ApiConfigScript.LLM_TIMEOUT_SEC
@@ -52,6 +53,7 @@ var thinking_type: String = "disabled"
 
 var _http: HTTPRequest
 var _busy: bool = false
+var _request_started_msec: int = 0
 
 # ── 流式通道（与上面的 _http / _busy 互不影响）──
 
@@ -72,6 +74,31 @@ var _stream_sse_residual: PackedByteArray = PackedByteArray()
 func _ready() -> void:
 	_http = HTTPRequest.new()
 	add_child(_http)
+
+
+func _sync_runtime_config() -> void:
+	base_url = Settings.llm_base_url if not Settings.llm_base_url.is_empty() else ApiConfigScript.LLM_BASE_URL
+	api_key = Settings.llm_api_key if not Settings.llm_api_key.is_empty() else ApiConfigScript.LLM_API_KEY
+	model = Settings.llm_model if not Settings.llm_model.is_empty() else ApiConfigScript.LLM_MODEL
+
+
+func _get_chat_completions_url() -> String:
+	var endpoint_base := base_url.strip_edges().trim_suffix("/")
+	if endpoint_base.ends_with("/chat/completions"):
+		return endpoint_base
+	return endpoint_base + "/chat/completions"
+
+
+func _http_result_name(result: int) -> String:
+	match result:
+		HTTPRequest.RESULT_SUCCESS: return "RESULT_SUCCESS"
+		HTTPRequest.RESULT_CANT_CONNECT: return "RESULT_CANT_CONNECT"
+		HTTPRequest.RESULT_CANT_RESOLVE: return "RESULT_CANT_RESOLVE"
+		HTTPRequest.RESULT_CONNECTION_ERROR: return "RESULT_CONNECTION_ERROR"
+		HTTPRequest.RESULT_TLS_HANDSHAKE_ERROR: return "RESULT_TLS_HANDSHAKE_ERROR"
+		HTTPRequest.RESULT_TIMEOUT: return "RESULT_TIMEOUT"
+		HTTPRequest.RESULT_REDIRECT_LIMIT_REACHED: return "RESULT_REDIRECT_LIMIT_REACHED"
+		_: return "RESULT_%d" % result
 
 
 func _exit_tree() -> void:
@@ -100,16 +127,28 @@ func _exit_tree() -> void:
 ##   成功: {"ok": true, "text": String, "raw": Dictionary}
 ##   失败: {"ok": false, "code": int, "error": String}
 func chat_completion(messages: Array, options: Dictionary = {}) -> Dictionary:
+	_sync_runtime_config()
+	_request_started_msec = 0
+	if not Settings.online_ai_enabled:
+		return _err(-2, "在线 AI 已关闭，使用本地兜底")
 	if _busy:
 		return _err(-5, "上一次请求尚未完成")
 	if api_key.is_empty():
 		return _err(-1, "api_key 未设置")
 	if messages.is_empty():
 		return _err(-1, "messages 不能为空")
+	_request_started_msec = Time.get_ticks_msec()
+	AIRuntimeLogScript.info("llm.request_started", {
+		"model": model,
+		"message_count": messages.size(),
+		"request_target": AIRuntimeLogScript.safe_url_target(base_url, "/chat/completions"),
+		"timeout_sec": timeout_sec,
+		"key_configured": not api_key.is_empty(),
+	})
 
 	_http.timeout = timeout_sec
 
-	var url := base_url + "/chat/completions"
+	var url := _get_chat_completions_url()
 	var headers := PackedStringArray([
 		"Content-Type: application/json",
 		"Authorization: Bearer " + api_key,
@@ -147,7 +186,16 @@ func chat_completion(messages: Array, options: Dictionary = {}) -> Dictionary:
 	var body_bytes: PackedByteArray = signal_args[3]
 
 	if result != HTTPRequest.RESULT_SUCCESS:
-		return _err(-2, "网络错误: result=%d" % result)
+		var result_name := _http_result_name(result)
+		AIRuntimeLogScript.warning("llm.transport_failed", {
+			"result": result,
+			"result_name": result_name,
+			"http_status": response_code,
+			"timeout_sec": timeout_sec,
+			"request_target": AIRuntimeLogScript.safe_url_target(base_url, "/chat/completions"),
+		})
+		var transport_error := "请求超时 (%s=%d)" % [result_name, result] if result == HTTPRequest.RESULT_TIMEOUT else "网络错误 (%s=%d)" % [result_name, result]
+		return _err(-2, transport_error)
 
 	var body_text := body_bytes.get_string_from_utf8()
 	var parsed: Variant = JSON.parse_string(body_text)
@@ -170,6 +218,11 @@ func chat_completion(messages: Array, options: Dictionary = {}) -> Dictionary:
 	var content := _extract_message_content(message as Dictionary)
 	if content.strip_edges().is_empty():
 		return _err(-4, _empty_content_error(data, first as Dictionary, message as Dictionary))
+	AIRuntimeLogScript.info("llm.request_succeeded", {
+		"model": model,
+		"duration_ms": Time.get_ticks_msec() - _request_started_msec,
+		"response_chars": content.length(),
+	})
 
 	return {
 		"ok": true,
@@ -179,6 +232,12 @@ func chat_completion(messages: Array, options: Dictionary = {}) -> Dictionary:
 
 
 func _err(code: int, error: String) -> Dictionary:
+	AIRuntimeLogScript.warning("llm.request_failed", {
+		"code": code,
+		"error": error.left(240),
+		"model": model,
+		"duration_ms": Time.get_ticks_msec() - _request_started_msec if _request_started_msec > 0 else 0,
+	})
 	return {"ok": false, "code": code, "error": error}
 
 
@@ -254,6 +313,10 @@ func _empty_content_error(data: Dictionary, first: Dictionary, message: Dictiona
 ##
 ## 与非流式 chat_completion() 互不干扰：用独立的 HTTPClient + busy 标志位。
 func stream_chat_completion(messages: Array, options: Dictionary = {}) -> bool:
+	_sync_runtime_config()
+	if not Settings.online_ai_enabled:
+		push_warning("[LLM-Stream] 在线 AI 已关闭")
+		return false
 	if _stream_busy:
 		push_warning("[LLM-Stream] 上次未完成，先 abort_stream() 再重试")
 		return false
